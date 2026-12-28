@@ -19,7 +19,7 @@ export function makePlayer(T,r,tex,cv){
   for(let i=0;i<rb.length;i+=4){const e=2**(rb[i+3]-136);for(let k=0;k<3;k++)hf[i+k]=T.DataUtils.toHalfFloat(rb[i+k]*e);hf[i+3]=15360}
   const room=new T.DataTexture(hf,256,128,T.RGBAFormat,T.HalfFloatType);room.mapping=T.EquirectangularReflectionMapping;room.wrapS=T.RepeatWrapping;room.minFilter=T.LinearMipmapLinearFilter;room.magFilter=T.LinearFilter;room.generateMipmaps=true;room.needsUpdate=true;
   sc.environment=new T.PMREMGenerator(r).fromEquirectangular(room).texture;
-  const sun=new T.SpotLight(0xfff1e0,5.2,0,.3,1,0);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=4;sun.shadow.bias=-.0006;sun.shadow.normalBias=.004;sc.add(sun,sun.target);
+  const sun=new T.SpotLight(0xfff1e0,5.2,0,.4,1,0);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.radius=4;sun.shadow.bias=-.0006;sun.shadow.normalBias=.004;sc.add(sun,sun.target);
 
   /* 質感の素 */
   const noise=(n,f)=>{const[c,x]=cv(n),d=x.createImageData(n,n);for(let i=0;i<n*n;i++){const v=f(i%n,i/n|0);d.data.set([v,v,v,255],i*4)}x.putImageData(d,0,0);const t=tex(c,false);t.wrapS=t.wrapT=T.RepeatWrapping;return t};
@@ -103,7 +103,27 @@ export function makePlayer(T,r,tex,cv){
 
   /* 下に落ちる影 */
   {const[c,x]=cv(512,400);x.filter='blur(26px)';x.fillStyle='#000';x.fillRect(75,75,362,250);x.filter='blur(9px)';x.fillRect(82,84,348,232);
-   const m=add(new T.PlaneGeometry(2.15,1.72),new T.MeshBasicMaterial({map:tex(c),transparent:true,opacity:.8,depthWrite:false}),.02,-.05,-.186);m.castShadow=m.receiveShadow=false;m.renderOrder=-1;pl.u=m.material}
+   const m=add(new T.PlaneGeometry(2.15,1.72),new T.MeshBasicMaterial({map:tex(c),transparent:true,opacity:.8,depthWrite:false}),.02,-.05,-.186);m.castShadow=m.receiveShadow=false;m.renderOrder=-1;m.raycast=()=>{};pl.u=m.material}
+
+  /* 机に落ちる影（机そのものは見せない） */
+  const desk=new T.Mesh(new T.PlaneGeometry(9,7),new T.ShadowMaterial({opacity:.34}));desk.position.z=-.188;desk.receiveShadow=true;desk.raycast=()=>{};pl.add(desk);
+
+  /* 飾り台: 本体と同じ金属の台に、溝を切って立てる。原点は机の面 */
+  const stand=new T.Group();sc.add(stand);
+  add(slab(.62,.2,.02,.016,.004),base,0,0,0,stand);add(slab(.64,.215,.026,.058,.007),top,0,0,.014,stand);
+  add(slab(.6,.062,.006,.002,.0008),std({color:0x030304,roughness:1}),0,.022,.0712,stand);
+  {const[c,x]=cv(768,64);x.fillStyle='rgba(8,8,10,.8)';x.font='600 34px Arial,sans-serif';x.textAlign='center';x.letterSpacing='9px';x.fillText('NOW PLAYING',384,44);
+   const m=add(new T.PlaneGeometry(.42,.035).rotateX(PI/2),new T.MeshStandardMaterial({map:tex(c),transparent:true,roughness:.6,depthWrite:false}),0,-.1082,.043,stand);m.castShadow=false}
+  /* 立体のジャケット: 厚紙の箱、背表紙、少しふくらんだ表紙、右からのぞく内袋 */
+  const jk=new T.Group(),TH=.036,lit={value:0};sc.add(jk);
+  const card=std({roughness:.6}),paper=std({color:0xe9e5da,roughness:.85,bumpMap:grain,bumpScale:.3});
+  add(slab(1,1,.007,TH,.006),card,0,0,-TH/2,jk);const inner=add(slab(.965,.965,.006,.009,.002),paper,.055,0,-.0045,jk);
+  const fg=new T.PlaneGeometry(.99,.99,20,20),fp=fg.attributes.position;for(let i=0;i<fp.count;i++){const x=fp.getX(i)*2,y=fp.getY(i)*2;fp.setZ(i,.006*(1-x*x)*(1-y*y))}fg.computeVertexNormals();
+  const fm=new T.MeshPhysicalMaterial({roughness:.7,specularIntensity:.35,clearcoat:.22,clearcoatRoughness:.2,envMapIntensity:.55,bumpMap:grain,bumpScale:.05});
+  /* 棚から続く平らな見え方(0)から、照明の当たった見え方(1)へ */
+  fm.onBeforeCompile=o=>{o.uniforms.lit=lit;o.fragmentShader=o.fragmentShader.replace('void main() {','uniform float lit;void main() {').replace('#include <opaque_fragment>','outgoingLight=mix(diffuseColor.rgb*.97,outgoingLight*.5+diffuseColor.rgb*.2,lit);\n#include <opaque_fragment>')};
+  const front=add(fg,fm,0,0,TH/2+.0006,jk);front.castShadow=false;
+  const sm=std({roughness:.55}),spine=add(new T.PlaneGeometry(.98,TH*.72).rotateZ(PI/2).rotateY(-PI/2),sm,-.5006,0,0,jk);spine.castShadow=false;jk.visible=stand.visible=false;
 
   /* 盤 */
   const nz=(()=>{const w=128,h=512,d=new Uint8Array(w*h);for(let y=0;y<h;y++){const n=[6,11,17][y%3],c=Array.from({length:n},rnd),b=rnd();for(let x=0;x<w;x++){const f=x/w*n,i=f|0,k=f-i,s=k*k*(3-2*k);d[y*w+x]=255*(.45*b+.55*(c[i]*(1-s)+c[(i+1)%n]*s))}}const t=new T.DataTexture(d,w,h,T.RedFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t})();
@@ -157,11 +177,14 @@ export function makePlayer(T,r,tex,cv){
     /* 曲の切れ目と音の大きさ */
     let s=i*977+13;const R=()=>(s=(s*16807)%2147483647)/2147483647,n=Math.max(3,Math.min(7,Math.round(a.n/2))),d=new Uint8Array(1024*4),cut=[0];for(let j=1;j<n;j++)cut.push(j/n+(R()-.5)*.35/n);cut.push(1);
     const lv=cut.map(()=>.25+R()*.6);let w=.5;for(let j=0;j<1024;j++){const f=(j/1023*.312+.158-.195)/(.462-.195);let q=0;while(q<n-1&&f>cut[q+1])q++;const e=Math.min(...cut.slice(1,-1).map(v=>Math.abs(f-v)));w+=(R()-.5)*.22;w=Math.min(1,Math.max(0,w+(.5-w)*.05));d[j*4]=255*Math.min(1,Math.max(0,lv[q]+(w-.5)*.55));d[j*4+1]=e<.0055?255:0;d[j*4+3]=255}
-    const k=new T.DataTexture(d,1024,1);k.minFilter=k.magFilter=T.LinearFilter;k.needsUpdate=true;const o={map:tex(c),trk:k,ring:new T.Color(paper)};r.initTexture(o.map);L.set(a,o);return o}
+    const k=new T.DataTexture(d,1024,1);k.minFilter=k.magFilter=T.LinearFilter;k.needsUpdate=true;const o={map:tex(c),trk:k,ring:new T.Color(paper)};{const[c,x]=cv(1024,28);x.fillStyle=a.c;x.fillRect(0,0,1024,28);x.fillStyle=ink===paper?'#111':lum(col)>.2?'#111113':'#f4f1e8';x.font=`700 19px ${F}`;x.textAlign='left';x.fillText(a.a,28,21);x.textAlign='right';x.fillText(a.t,996,21);o.spine=tex(c)}
+    r.initTexture(o.map);L.set(a,o);return o}
 
   let now=null;const K=new T.Color();
-  return{sc,pl,disc,arm,top,
-    set(a,i){if(now===a)return;now=a;const o=label(a,i),p=PRESS[a.k]||['#050506','#050506',0];lm.map=o.map;lm.needsUpdate=true;rings.forEach(g=>g.material.color.copy(o.ring).multiplyScalar(.75));uni.trk.value=o.trk;uni.cb.value.set(p[0]);uni.cs.value.set(p[1]);uni.tr.value=p[2];
+  return{sc,pl,disc,arm,top,stand,jk,
+    /* ジャケットの絵、照明の当たり具合、厚みの出かた */
+    cover(map,k){if(fm.map!==map){const first=!fm.map;fm.map=map;if(first)fm.needsUpdate=true}lit.value=k;jk.scale.z=jk.scale.x*(.6+.4*k);inner.position.x=.017+.0155*k},
+    set(a,i){if(now===a)return;now=a;const o=label(a,i),p=PRESS[a.k]||['#050506','#050506',0];lm.map=o.map;lm.needsUpdate=true;sm.map=o.spine;sm.needsUpdate=true;card.color.set(a.c).multiplyScalar(.9);rings.forEach(g=>g.material.color.copy(o.ring).multiplyScalar(.75));uni.trk.value=o.trk;uni.cb.value.set(p[0]);uni.cs.value.set(p[1]);uni.tr.value=p[2];
       top.color.set(a.c);const l=lum(top.color);top.color.lerp(K.setScalar(l),.34).lerp(K.set(0xb4b5b9),.3).multiplyScalar(.8);accent.color.set(a.c)},
     /* spin: 回った角度、lift: 針の高さ 0-1、yaw: アームの向き */
     pose(spin,lift,yaw,on){rot.rotation.z=-spin;plat.rotation.z=-spin;disc.rotateX(on*Math.sin(spin)*.0016);disc.rotateY(on*Math.cos(spin)*.0011);arm.rotation.set(-.062*lift+.0012*on*Math.sin(spin),0,yaw)},

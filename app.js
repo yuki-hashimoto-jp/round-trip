@@ -12,7 +12,7 @@ const alb=i=>A[mod(i,N)];
 /* 地球儀の経度は東回りに足し続ける */
 const LON=[];A.forEach((a,i)=>{let l=a.at[1];if(i)while(l<LON[i-1]-8)l+=360;LON.push(l)});const TURN=360*Math.ceil((LON[N-1]-LON[0])/360);
 
-const SHOW=5,HIDE=3.7,LIGHT=0; // 開く秒数、しまう秒数、照明の向き
+const SHOW=5,HIDE=3.7,LIGHT=0,LEAN=.4; // 開く秒数、しまう秒数、照明の向き、ジャケットの傾き
 let vw=1,vh=1,J=1,P=1,narrow=false,op={},p=0,t=0,u=0,O=0,spin=0,px=0,V=null,last=0,cur=null,raf=0,held=null,snap=0;
 
 /* 曲。claude.aiの中では外の音が止められるので、代わりにApple Musicへのリンクだけ出す */
@@ -28,7 +28,7 @@ function size(){
   vw=innerWidth;vh=innerHeight;narrow=vw<760;
   J=Math.min(vh*(narrow?.33:.44),vw*(narrow?.58:.3));P=vh/(2*Math.tan(Math.PI/12));
   const k=narrow?Math.min(vh*.235,vw*.5):Math.min(vh*.42,vw*.265),top=70;
-  op={k:k/J,x:narrow?0:(-.5+.27)*vw/J,y:narrow?(vh/2-top-.9*k)/J:.018*vh/J,js:narrow?.8:.86,jy:.5,py:.47};
+  op={k:k/J,x:narrow?0:(-.5+.27)*vw/J,y:narrow?(vh/2-top-.86*k)/J:.048*vh/J,js:narrow?.9:.95,py:narrow?.5:.53};
   const st=document.documentElement.style;st.setProperty('--tx','54vw');st.setProperty('--ty',narrow?(top+1.95*k)+'px':'56px');
   V?.size();tape();
 }
@@ -97,22 +97,29 @@ async function glView(){
   return{size(){r.setPixelRatio(Math.min(devicePixelRatio||1,narrow?2:1.75));r.setSize(vw,vh,false);cam.aspect=vw/vh;cam.position.z=P/J;cam.updateProjectionMatrix();gw.position.x=narrow?.1:.3;gw.position.y=narrow?.2:.05},
   draw(){
     /* 開く流れ（uは0から1、SHOW秒）: 手前へ → フィルム → 右から盤 → 運ぶ → のせる → 針 */
-    const b=Math.round(p),K=op.k,go=win(u,0,.1),pz=win(u,.07,.3),fly=clamp((u-.21)/.27,0,1)**1.5,fit=win(u,.27,.38),out=win(u,.32,.5),back=win(u,.48,.62),rise=win(u,.55,.71),set=win(u,.58,.77),down=win(u,.76,.835),on=win(u,.825,.87),lift=win(u,.83,.865)*(1-win(u,.95,.997)),sw=win(u,.86,.955);
+    const b=Math.round(p),K=op.k,go=win(u,0,.1),pz=win(u,.07,.3),fly=clamp((u-.21)/.27,0,1)**1.5,fit=win(u,.27,.38),out=win(u,.32,.5),seat=win(u,.69,.77),solid=win(u,.36,.56),rise=win(u,.55,.71),slide=narrow?rise:win(u,.49,.65),back=win(u,.48,.64),set=win(u,.58,.77),down=win(u,.76,.835),on=win(u,.825,.87),lift=win(u,.83,.865)*(1-win(u,.95,.997)),sw=win(u,.86,.955);
     sc.environmentRotation.set(0,p*.42+px*.5+u*1.4,0);
-    disc.visible=pl.visible=peel.visible=false;PL.turn(LIGHT+px*.25);
+    disc.visible=pl.visible=peel.visible=PL.jk.visible=PL.stand.visible=false;PL.turn(LIGHT+px*.25);
     cs.forEach((m,j)=>{const i=b+mod(j-b+H,2*H+1)-H,d=i-p,c=place(d),a=alb(i),{face,side,fl,sk}=m.u,me=i===b;
       let s=1,dk=c.dark;
       if(u>0&&!me){c.x+=Math.sign(d)*go*(vw/J*.75+.8);dk=mix(dk,1,go)}
-      if(u>0&&me){const zb=-1.05*K,zf=1-zb*J/P,wide=narrow?.8:.86,sx=mix(mix(K*1.12,K*wide,fit),K*op.js*zf,back),ox=mix(narrow?op.x:-.165*vw/J,narrow?-.24*vw/J:-.355*vw/J,fit);c.x=mix(mix(c.x,ox,go),(op.x-.26*K)*zf,back);c.y=mix(mix(c.y,op.y,go),(op.y+op.jy*K)*zf,back);c.z=mix(mix(c.z,.25,go),zb,back);c.ry=mix(mix(mix(c.ry,-.1,go),-.3,fit),.14,back);c.rz=mix(mix(c.rz,0,go),.05,back);s=mix(1,sx,go);dk*=1-go;const sl=(si**3-so*so)*dir;if(narrow)c.x+=sl*(vw/J*.5+K*1.2);else c.y-=sl*(vh/J*.5+K*1.3)}
+      if(u>0&&me){const wide=narrow?.8:.86,sx=mix(K*1.12,K*wide,fit),ox=mix(narrow?op.x:-.165*vw/J,narrow?-.24*vw/J:-.355*vw/J,fit);c.x=mix(c.x,ox,go);c.y=mix(c.y,op.y,go);c.z=mix(c.z,.25,go);c.ry=mix(mix(c.ry,-.1,go),-.3,fit);c.rz=mix(c.rz,0,go);s=mix(1,sx,go);dk*=1-go;const sl=(si**3-so*so)*dir;if(narrow)c.x+=sl*(vw/J*.5+K*1.2);else c.y-=sl*(vh/J*.5+K*1.3)}
       m.i=i;m.visible=dk<.995;m.position.set(c.x,c.y,c.z);m.rotation.set(0,c.ry,c.rz);m.scale.setScalar(s);if(!m.visible)return;
+      if(me&&u>.36){ /* 台へ: 少し上まで運んでから、溝に下ろす */
+        const sd=PL.stand,S=K*op.js,Y=narrow?1.04:1.02;sd.visible=true;sd.scale.setScalar(K);sd.rotation.set(-.86,0,0);sd.rotateZ(.1);va.set(-.22,Y,-.186).applyQuaternion(sd.quaternion).multiplyScalar(K);
+        sd.position.set(op.x+va.x,op.y-op.py*K+va.y,va.z);sd.rotateZ(.09);sd.updateMatrixWorld();
+        vb.set(0,.022+Math.sin(LEAN)*op.js*.5,.05+Math.cos(LEAN)*op.js*.5+(1-seat)*(narrow?.09:.2));sd.localToWorld(vb);qa.setFromEuler(eu.set(Math.PI/2-LEAN,0,0));qb.copy(sd.quaternion).multiply(qa);
+        m.position.lerp(vb,back);m.quaternion.slerp(qb,back);s=mix(s,S,back);m.scale.setScalar(s);sd.position.x-=(1-slide)*(narrow?2.6*K:vw/J*.5+op.x+K);sd.visible=slide>0}
       if(m.a!==a){m.a=a;fl.geometry=flat[A.indexOf(a)%4];sk.material.map=st.get(a);sk.material.needsUpdate=true}
       const map=me&&u&&big.get(a)||tx.get(a);if(face.map!==map){const first=!face.map;face.map=map;if(first)face.needsUpdate=true}
+      if(me&&u>.36){m.visible=false;PL.jk.visible=true;PL.jk.position.copy(m.position);PL.jk.quaternion.copy(m.quaternion);PL.jk.scale.setScalar(s);PL.cover(map,solid)}
       const l=1-dk,e=me?1-go:1;face.color.setScalar(l);face.envMapIntensity=.2*l*(.2+.8*e);face.clearcoat=.3*l*e;face.specularIntensity=.15+.85*e;side.color.set(a.c).lerp(C(0xffffff),.1).multiplyScalar(l*.6);side.envMapIntensity=.3*l;
       fl.material.envMapIntensity=.4*l;fl.visible=!(me&&pz>0);sk.material.color.setScalar(l);const k=me?1-win(pz,.62,.8):1;sk.visible=k>0;sk.scale.setScalar(Math.max(k,.001));
       if(!me||u<=0)return;
       /* はがれきったら、引いた勢いのまま画面の左端の外まで流れていく */
       if(pz>0&&fly<1){curl(pz*.82);peel.visible=true;peel.position.set(0,0,.02).multiplyScalar(s).applyQuaternion(m.quaternion).add(m.position);peel.position.x-=fly*(vw/J*.5+m.position.x+K*.95);peel.position.y+=Math.sin(fly*2.6)*K*.34;peel.position.z+=fly*.3;peel.quaternion.copy(m.quaternion);peel.rotateZ(-fly*.75);peel.rotateY(fly*.45);peel.scale.setScalar(s);peel.material.envMapIntensity=.95}
       PL.set(a,A.indexOf(a));
+      if(rise<=0&&PL.jk.visible){pl.position.set(op.x,op.y-op.py*K,0);PL.light(K)}
       if(rise>0){pl.visible=true;pl.position.set(op.x-(narrow?(1-rise)*2.6*K:0),op.y-op.py*K-(narrow?0:(1-rise)*2.4*K),0);pl.rotation.set(-.86,0,0);pl.rotateZ(.1);pl.scale.setScalar(K);pl.updateMatrixWorld();pl.u.opacity=.8*rise;PL.light(K)}
       if(out>0){disc.visible=true;va.set(out*1.03*s,0,0).applyQuaternion(m.quaternion).add(m.position);
         if(set>0){vb.set(PX,0,DZ+.0036+(1-down)*.34);pl.localToWorld(vb);const li=Math.sin(set*Math.PI);va.lerp(vb,set);va.y+=li*.12*K;va.z+=li*.35*K}
@@ -127,14 +134,14 @@ async function glView(){
       const ob=clamp(1-Math.abs(p-Math.round(p))*5,0,1)*ga;pin.style.opacity=ob;
       if(ob>0){gw.updateMatrixWorld(true);now.getWorldPosition(va);va.project(cam);const X2=(va.x+1)/2*vw,Y2=(1-va.y)/2*vh;pin.style.transform=`translate(${X2}px,${Y2}px)`}}
     else pin.style.opacity=0;
-    r.clear();r.render(sc,cam);if(pl.visible||disc.visible)r.render(PL.sc,cam)},
+    r.clear();r.render(sc,cam);if(pl.visible||disc.visible||PL.jk.visible)r.render(PL.sc,cam)},
   /* 開けた瞬間に止まらないよう、先に一度だけ描いて材料を準備する */
-  warm(){PL.set(A[0],0);pl.visible=disc.visible=peel.visible=true;pl.position.z=-3;pl.updateMatrixWorld();PL.light(1);r.render(sc,cam);r.render(PL.sc,cam);r.clear();pl.visible=disc.visible=peel.visible=false},
+  warm(){PL.set(A[0],0);PL.cover(tx.get(A[0]),1);pl.visible=disc.visible=peel.visible=PL.jk.visible=PL.stand.visible=true;pl.position.z=-3;pl.updateMatrixWorld();PL.light(1);r.render(sc,cam);r.render(PL.sc,cam);r.clear();pl.visible=disc.visible=peel.visible=PL.jk.visible=PL.stand.visible=false},
   /* 確認用: 画面上の輪郭 */
   outline(){const P=(o,L)=>L.map(v=>{va.set(...v);o.localToWorld(va);va.project(cam);return[(va.x+1)/2*vw,(1-va.y)/2*vh]}),B=(a,b)=>[0,1,2,3,4,5,6,7].map(i=>[i&1?a[0]:b[0],i&2?a[1]:b[1],i&4?a[2]:b[2]]),m=cs.find(m=>m.i===Math.round(p));m.updateMatrixWorld();pl.updateMatrixWorld();peel.updateMatrixWorld();disc.updateMatrixWorld();
     const n=new T.Vector3(0,0,1).applyQuaternion(m.quaternion),d=[];if(disc.visible)for(let i=0;i<48;i++){va.set(Math.cos(i*.131)*.476,Math.sin(i*.131)*.476,0);disc.localToWorld(va);vb.copy(va);m.worldToLocal(vb);if(Math.abs(vb.x)<.5&&Math.abs(vb.y)<.5)d.push(+(vb.z).toFixed(3))}
-    return{u,j:P(m,B([.5,.5,.011],[-.5,-.5,-.011])),pl:pl.visible?[P(pl,B([.76,.58,.0],[-.76,-.58,-.19])),P(pl,B([.56,.55,.18],[.25,.18,0]))]:null,f:peel.visible?P(peel,B([.52,.52,0],[-.52,-.52,0])):null,d:d.length?[Math.min(...d),Math.max(...d)]:null}},
-  hit(x,y){ray.setFromCamera(new T.Vector2(x/vw*2-1,1-y/vh*2),cam);if(u>0&&ray.intersectObject(pl,true)[0]&&pl.visible)return'pl';const h=ray.intersectObjects(cs.filter(m=>m.visible),false)[0];return h?h.object.i:null},
+    return{u,st:PL.stand.visible?P(PL.stand,B([.32,.108,.072],[-.32,-.108,0])):null,j:P(m,B([.5,.5,.011],[-.5,-.5,-.011])),pl:pl.visible?[P(pl,B([.76,.58,.0],[-.76,-.58,-.19])),P(pl,B([.5,.555,.178],[.3,.3,.08]))]:null,f:peel.visible?P(peel,B([.52,.52,0],[-.52,-.52,0])):null,d:d.length?[Math.min(...d),Math.max(...d)]:null}},
+  hit(x,y){ray.setFromCamera(new T.Vector2(x/vw*2-1,1-y/vh*2),cam);if(u>0&&ray.intersectObject(pl,true)[0]&&pl.visible)return'pl';if(PL.jk.visible)return ray.intersectObject(PL.jk,true)[0]?Math.round(p):null;const h=ray.intersectObjects(cs.filter(m=>m.visible),false)[0];return h?h.object.i:null},
   async sharp(a){if(big.has(a))return;const im=new Image();im.src=`img/${a.k}-l.jpg`;try{await im.decode()}catch{return}for(const[k,v]of big)if(big.size>3){v.dispose();big.delete(k)}big.set(a,tex(im));wake()}}
 }
 
@@ -178,6 +185,11 @@ if(u>.825)spin+=dt*3.49*ss((u-.825)/.06)}
 /* ---------- 操作 ---------- */
 const settle=ms=>{clearTimeout(snap);snap=setTimeout(()=>{t=Math.round(t);wake()},ms)};
 stage.addEventListener('wheel',e=>{e.preventDefault();if(O)return;const k=e.deltaMode===1?32:e.deltaMode===2?vh:1,d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;t=clamp(t+clamp(d*k,-240,240)/210,p-3,p+3);wake();settle(130)},{passive:false});
+let wx=0,wl=0,wt=0,wn=0,lockW=false;
+addEventListener('wheel',e=>{if(!O||e.ctrlKey)return;const k=e.deltaMode===1?32:e.deltaMode===2?vw:1,d=(e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX)*k,a=Math.abs(d);
+  if(!e.shiftKey&&a<=Math.abs(e.deltaY*k))return;e.preventDefault();
+  const gp=e.timeStamp-wt;if(gp>400||(gp>160&&(!lockW||a>wl))||(lockW&&e.timeStamp-wn>380&&a>wl*1.7+10)){wx=0;lockW=false}wt=e.timeStamp;wl=a;if(lockW)return;
+  wx+=d;if(Math.abs(wx)>45){lockW=true;wn=e.timeStamp;nav(wx>0?1:-1)}},{passive:false});
 stage.addEventListener('pointerdown',e=>{if(held||e.button)return;held={id:e.pointerId,x:e.clientX,y:e.clientY,t,m:0,v:0,lx:e.clientX,ly:e.clientY,lt:e.timeStamp};clearTimeout(snap);stage.setPointerCapture(e.pointerId);wake()});
 stage.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){px=e.clientX/vw-.5;wake();stage.style.cursor=O&&u===1&&typeof V?.hit(e.clientX,e.clientY)==='number'?'pointer':''}if(!held||held.id!==e.pointerId)return;const dx=e.clientX-held.x,dy=e.clientY-held.y;held.m=Math.max(held.m,Math.hypot(dx,dy));if(held.m<8||O)return;stage.classList.add('drag');
   const k=J*.62,mv=(e.clientX-held.lx+e.clientY-held.ly)/k,ms=Math.max(1,e.timeStamp-held.lt);held.v=mix(held.v,mv/ms,.5);held.lx=e.clientX;held.ly=e.clientY;held.lt=e.timeStamp;t=held.t-(dx+dy)/k;wake()});
