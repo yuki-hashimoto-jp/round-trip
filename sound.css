@@ -1,0 +1,5 @@
+.snd{margin:22px 0}.snd[hidden]{display:none}
+.snd-b{min-height:44px;margin-top:8px;padding:0 20px;border:1px solid #6b6b70;border-radius:22px}
+.snd-b:disabled{opacity:.6}
+.snd-p{display:block;height:2px;margin:14px 0;background:#ffffff2e}.snd-p i{display:block;height:100%;background:currentColor;transform:scaleX(0);transform-origin:0 0}
+.snd-a{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.snd-a a{padding:0!important;margin:0!important}.snd-a img{display:block}.snd-a small{font-size:13px;opacity:.75}

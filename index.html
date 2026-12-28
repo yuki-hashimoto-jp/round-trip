@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Round Trip</title>
+<meta name="robots" content="noindex,nofollow,noimageindex">
+<meta name="description" content="好きなアルバム22枚で世界を一周する、レコード紹介サイト">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;900&display=swap">
+<link rel="stylesheet" href="sound.css">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0d;--ink:#f2f1ed;--dim:#a9a8a3;--gut:max(20px,4vw)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+html,body{height:100%;margin:0;overflow:hidden;color:var(--ink);overscroll-behavior:none}
+body{font:16px/1.75 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
+button,a{color:inherit;font:inherit}
+button{min-height:44px;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage.drag{cursor:grabbing}
+#gl{position:absolute;inset:0}
+canvas{display:block;width:100%;height:100%}
+header{position:fixed;top:0;left:0;right:0;padding:14px var(--gut);display:flex;justify-content:flex-end;align-items:center;pointer-events:none}
+header>*{pointer-events:auto}
+#back{border:1px solid #6b6b70;border-radius:22px;padding:0 20px;background:#0b0b0dcc}
+.name{margin:0;font-weight:900;font-size:22px;letter-spacing:.01em;line-height:44px;position:absolute;right:var(--gut)}
+#cap{position:fixed;left:var(--gut);right:var(--gut);bottom:92px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;pointer-events:none}
+#cap button{pointer-events:auto}
+#cap p,#info p{margin:0}
+.meta{color:var(--dim)}
+h1,h2{margin:0;font-weight:900;line-height:1.1;font-size:clamp(34px,5.6vw,72px);text-wrap:balance;overflow-wrap:anywhere}
+.nav{display:flex;gap:8px;flex:none}
+.nav button{width:48px;height:48px;border:1px solid #6b6b70;border-radius:50%;display:grid;place-items:center;background:#0b0b0d}
+.nav .open{width:auto;border-radius:24px;padding:0 22px;background:var(--ink);color:#0b0b0d;border-color:var(--ink);font-weight:500}
+#info{position:fixed;left:var(--tx,50vw);right:var(--gut);top:var(--ty,0);bottom:0;overflow-y:auto;display:flex;padding:24px 0}
+#info>div{margin:auto 0;max-width:34em}
+#info h2{margin-bottom:10px}
+#im{white-space:pre-line}[hidden]{display:none!important}
+#info .txt{margin:26px 0;font-size:17px;line-height:1.95}
+#info a{display:inline-block;padding:9px 0;margin-right:24px;text-underline-offset:5px}
+#cap,#info,#back,#tape,#pin,.name{transition:opacity .3s,visibility .3s}
+.gone{opacity:0;visibility:hidden}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--dim);pointer-events:none}
+@media(max-width:759px){#cap{flex-direction:column;align-items:stretch;gap:14px}.nav{justify-content:space-between}.nav .open{flex:1;order:1}.nav #next{order:2}#info{left:var(--gut)}#info>div{margin:0}#info .txt{margin:16px 0;font-size:16px}h1,h2{font-size:clamp(32px,10vw,48px)}}
+@media(max-height:480px){h1,h2{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#bg{position:fixed;inset:0;background:var(--bg)}
+#bg i{position:absolute;inset:0;opacity:0;background:radial-gradient(120% 90% at 26% 55%,var(--c,#333) -40%,#0b0b0d 78%)}
+#pin{position:fixed;left:0;top:0;pointer-events:none;white-space:nowrap;font-weight:500;line-height:1.35}
+#pin::before{content:"";position:absolute;left:0;bottom:0;width:26px;height:26px;border:1.5px solid var(--ink);border-width:1.5px 0 0 1.5px;transform:skewX(-45deg);transform-origin:0 100%}
+#pin span{position:absolute;left:58px;bottom:14px;background:var(--ink);color:#0b0b0d;padding:3px 10px;border-radius:3px}
+#pin.l span{left:auto;right:calc(100% + 30px)}#pin.l::before{left:-26px;border-width:1.5px 1.5px 0 0;transform:skewX(45deg)}
+#tape{position:fixed;left:0;right:0;bottom:0;height:78px;overflow:hidden;-webkit-mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000);mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000)}
+#tape::after{content:"";position:absolute;left:50%;bottom:0;width:2px;height:30px;margin-left:-1px;background:var(--ink)}
+#tape div{position:absolute;left:50%;top:0;bottom:0;will-change:transform}
+#tape i{position:absolute;bottom:0;width:1px;height:9px;background:#6f6f75}#tape i.a{height:20px;background:#d9d8d3}
+#tape button{position:absolute;bottom:30px;height:44px;padding:0 10px;transform:translateX(-50%);white-space:nowrap;color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums}
+#tape button.on{color:var(--ink);font-weight:500}
+#fb{position:fixed;inset:70px 0 200px;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--gut)}#fb button{flex:none;height:100%;aspect-ratio:1;scroll-snap-align:center;padding:0}#fb img{width:100%;height:100%}
+@media(max-width:759px){#cap{bottom:84px}#tape{height:74px}}
+</style>
+</head>
+<body>
+<div id="bg"><i></i></div>
+<div id="stage"><div id="gl"></div></div>
+<div id="pin" class="gone" aria-hidden="true"><span></span></div>
+<p id="load" role="status">レコードを並べています</p>
+<header>
+  <button id="back" class="gone" type="button">棚に戻す</button>
+  <p class="name" translate="no">Round Trip</p>
+</header>
+<div id="cap">
+  <div aria-live="polite"><p class="meta" id="cm" lang="en">ROSALÍA · Spain · 2025</p><h1 id="ct">LUX</h1></div>
+  <div class="nav"><button id="prev" type="button" aria-label="前のレコード"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></button><button id="next" type="button" aria-label="次のレコード"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button><button id="open" class="open" type="button">開く</button></div>
+</div>
+<nav id="tape" lang="en" aria-label="棚の目盛り"><div></div></nav>
+<section id="info" class="gone" aria-label="アルバムの紹介"><div>
+  <h2 id="it" tabindex="-1"></h2><p class="meta" id="im" lang="en"></p><div id="snd"></div><p class="txt" id="ix"></p>
+  <a id="ia" target="_blank" rel="noopener">Apple Musicで聴く</a><a id="iw" target="_blank" rel="noopener">紹介文の元のページ</a>
+</div></section>
+<script type="module" src="app.js"></script>
+</body>
+</html>
