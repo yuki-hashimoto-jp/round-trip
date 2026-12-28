@@ -12,11 +12,11 @@ const alb=i=>A[mod(i,N)];
 /* 地球儀の経度は東回りに足し続ける */
 const LON=[];A.forEach((a,i)=>{let l=a.at[1];if(i)while(l<LON[i-1]-8)l+=360;LON.push(l)});const TURN=360*Math.ceil((LON[N-1]-LON[0])/360);
 
-const SHOW=6,HIDE=3.7,LIGHT=0; // 開く秒数、しまう秒数、照明の向き
+const SHOW=5,HIDE=3.7,LIGHT=0; // 開く秒数、しまう秒数、照明の向き
 let vw=1,vh=1,J=1,P=1,narrow=false,op={},p=0,t=0,u=0,O=0,spin=0,px=0,V=null,last=0,cur=null,raf=0,held=null,snap=0;
 
 /* 曲。claude.aiの中では外の音が止められるので、代わりにApple Musicへのリンクだけ出す */
-const mute=/claude/.test(location.hostname);let sndDraw=()=>{},dropped=true,rest=0,up1=0;
+const mute=/claude/.test(location.hostname);let sndDraw=()=>{},dropped=true,rest=0,up1=0,so=0,si=0,dir=1;
 const sound=makeSound({onState:()=>{sndDraw();wake()}});sndDraw=mountSound($('snd'),sound);sndDraw();$('ia').hidden=!mute;
 
 /* 棚での位置。単位はジャケットの1辺 */
@@ -62,7 +62,8 @@ async function glView(){
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){const dx=(hh(x-1,y)-hh(x+1,y))*4,dy=(hh(x,y+1)-hh(x,y-1))*4,l=Math.hypot(dx,dy,1),i=(y*S+x)*4;nm.data[i]=(dx/l*.5+.5)*255;nm.data[i+1]=(dy/l*.5+.5)*255;nm.data[i+2]=(1/l*.5+.5)*255;nm.data[i+3]=255}
   g.putImageData(nm,0,0);const nt=tex(hc,false);
   const flat=[0,1,2,3].map(k=>{const b=new T.PlaneGeometry(1.035,1.035),uv=b.attributes.uv;for(let i=0;i<uv.count;i++){let x=uv.getX(i),y=uv.getY(i);if(k&1)[x,y]=[y,x];if(k&2)x=1-x;uv.setXY(i,x,y)}return b});
-  const film=()=>new T.MeshStandardMaterial({color:0x8d9096,metalness:1,roughness:.23,normalMap:nt,normalScale:new T.Vector2(.9,.9),transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,depthWrite:false,side:T.DoubleSide});
+  /* 光を足すだけの膜。canvasの何もない所でも消えないよう、明るさのぶんだけ不透明度も書く */
+  const film=()=>{const m=new T.MeshStandardMaterial({color:0x8d9096,metalness:1,roughness:.23,normalMap:nt,normalScale:new T.Vector2(.9,.9),transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor,depthWrite:false,side:T.DoubleSide});m.onBeforeCompile=o=>{o.fragmentShader=o.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor=clamp(gl_FragColor,0.,1.);gl_FragColor.a=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));')};return m};
   /* 値札のようなシール */
   const stick=a=>{const[c,x]=cv(256);x.fillStyle='#f2f1ed';x.beginPath();x.arc(128,128,124,0,7);x.fill();x.fillStyle='#0b0b0d';x.textAlign='center';x.font='900 66px "Zen Kaku Gothic New",sans-serif';x.fillText(a.y,128,150);const s=a.co;x.font=`500 ${s.length>12?26:30}px "Zen Kaku Gothic New",sans-serif`;x.fillText(s,128,88);x.font='500 27px "Zen Kaku Gothic New",sans-serif';x.fillText(a.n+' tracks',128,192);return tex(c)};
   const st=new Map(A.map(a=>[a,stick(a)])),sg=new T.CircleGeometry(.105,48);
@@ -96,27 +97,27 @@ async function glView(){
   return{size(){r.setPixelRatio(Math.min(devicePixelRatio||1,narrow?2:1.75));r.setSize(vw,vh,false);cam.aspect=vw/vh;cam.position.z=P/J;cam.updateProjectionMatrix();gw.position.x=narrow?.1:.3;gw.position.y=narrow?.2:.05},
   draw(){
     /* 開く流れ（uは0から1、SHOW秒）: 手前へ → フィルム → 右から盤 → 運ぶ → のせる → 針 */
-    const b=Math.round(p),K=op.k,go=win(u,0,.12),pz=win(u,.07,.3),fly=clamp((u-.215)/.16,0,1)**1.7,fit=win(u,.27,.38),out=win(u,.32,.5),back=win(u,.48,.62),rise=win(u,.55,.71),set=win(u,.58,.77),down=win(u,.76,.835),on=win(u,.825,.87),lift=win(u,.83,.865)*(1-win(u,.95,.997)),sw=win(u,.86,.955);
+    const b=Math.round(p),K=op.k,go=win(u,0,.1),pz=win(u,.07,.3),fly=clamp((u-.21)/.27,0,1)**1.5,fit=win(u,.27,.38),out=win(u,.32,.5),back=win(u,.48,.62),rise=win(u,.55,.71),set=win(u,.58,.77),down=win(u,.76,.835),on=win(u,.825,.87),lift=win(u,.83,.865)*(1-win(u,.95,.997)),sw=win(u,.86,.955);
     sc.environmentRotation.set(0,p*.42+px*.5+u*1.4,0);
     disc.visible=pl.visible=peel.visible=false;PL.turn(LIGHT+px*.25);
     cs.forEach((m,j)=>{const i=b+mod(j-b+H,2*H+1)-H,d=i-p,c=place(d),a=alb(i),{face,side,fl,sk}=m.u,me=i===b;
       let s=1,dk=c.dark;
       if(u>0&&!me){c.x+=Math.sign(d)*go*(vw/J*.75+.8);dk=mix(dk,1,go)}
-      if(u>0&&me){const zb=-1.05*K,zf=1-zb*J/P,wide=narrow?.8:.86,sx=mix(mix(K*1.12,K*wide,fit),K*op.js*zf,back),ox=mix(op.x,narrow?-.24*vw/J:-.355*vw/J,fit);c.x=mix(mix(c.x,ox,go),(op.x-.26*K)*zf,back);c.y=mix(mix(c.y,op.y,go),(op.y+op.jy*K)*zf,back);c.z=mix(mix(c.z,.25,go),zb,back);c.ry=mix(mix(mix(c.ry,-.1,go),-.3,fit),.14,back);c.rz=mix(mix(c.rz,0,go),.05,back);s=mix(1,sx,go);dk*=1-go}
+      if(u>0&&me){const zb=-1.05*K,zf=1-zb*J/P,wide=narrow?.8:.86,sx=mix(mix(K*1.12,K*wide,fit),K*op.js*zf,back),ox=mix(narrow?op.x:-.165*vw/J,narrow?-.24*vw/J:-.355*vw/J,fit);c.x=mix(mix(c.x,ox,go),(op.x-.26*K)*zf,back);c.y=mix(mix(c.y,op.y,go),(op.y+op.jy*K)*zf,back);c.z=mix(mix(c.z,.25,go),zb,back);c.ry=mix(mix(mix(c.ry,-.1,go),-.3,fit),.14,back);c.rz=mix(mix(c.rz,0,go),.05,back);s=mix(1,sx,go);dk*=1-go;const sl=(si**3-so*so)*dir;if(narrow)c.x+=sl*(vw/J*.5+K*1.2);else c.y-=sl*(vh/J*.5+K*1.3)}
       m.i=i;m.visible=dk<.995;m.position.set(c.x,c.y,c.z);m.rotation.set(0,c.ry,c.rz);m.scale.setScalar(s);if(!m.visible)return;
       if(m.a!==a){m.a=a;fl.geometry=flat[A.indexOf(a)%4];sk.material.map=st.get(a);sk.material.needsUpdate=true}
       const map=me&&u&&big.get(a)||tx.get(a);if(face.map!==map){const first=!face.map;face.map=map;if(first)face.needsUpdate=true}
       const l=1-dk,e=me?1-go:1;face.color.setScalar(l);face.envMapIntensity=.2*l*(.2+.8*e);face.clearcoat=.3*l*e;face.specularIntensity=.15+.85*e;side.color.set(a.c).lerp(C(0xffffff),.1).multiplyScalar(l*.6);side.envMapIntensity=.3*l;
       fl.material.envMapIntensity=.4*l;fl.visible=!(me&&pz>0);sk.material.color.setScalar(l);const k=me?1-win(pz,.62,.8):1;sk.visible=k>0;sk.scale.setScalar(Math.max(k,.001));
       if(!me||u<=0)return;
-      /* はがれきったら、引いた勢いのまま上へ飛んでいく */
-      if(pz>0&&fly<1){curl(pz*.82);peel.visible=true;peel.position.set(0,0,.02).multiplyScalar(s).applyQuaternion(m.quaternion).add(m.position);peel.position.x+=Math.sin(fly*1.7)*K*.75;peel.position.y+=fly*(vh/J*.55+K*2.1);peel.position.z+=fly*.7;peel.quaternion.copy(m.quaternion);peel.rotateZ(-fly*1.5);peel.rotateY(fly*.8);peel.scale.setScalar(s);peel.material.envMapIntensity=.95}
+      /* はがれきったら、引いた勢いのまま画面の左端の外まで流れていく */
+      if(pz>0&&fly<1){curl(pz*.82);peel.visible=true;peel.position.set(0,0,.02).multiplyScalar(s).applyQuaternion(m.quaternion).add(m.position);peel.position.x-=fly*(vw/J*.5+m.position.x+K*.95);peel.position.y+=Math.sin(fly*2.6)*K*.34;peel.position.z+=fly*.3;peel.quaternion.copy(m.quaternion);peel.rotateZ(-fly*.75);peel.rotateY(fly*.45);peel.scale.setScalar(s);peel.material.envMapIntensity=.95}
       PL.set(a,A.indexOf(a));
       if(rise>0){pl.visible=true;pl.position.set(op.x-(narrow?(1-rise)*2.6*K:0),op.y-op.py*K-(narrow?0:(1-rise)*2.4*K),0);pl.rotation.set(-.86,0,0);pl.rotateZ(.1);pl.scale.setScalar(K);pl.updateMatrixWorld();pl.u.opacity=.8*rise;PL.light(K)}
       if(out>0){disc.visible=true;va.set(out*1.03*s,0,0).applyQuaternion(m.quaternion).add(m.position);
         if(set>0){vb.set(PX,0,DZ+.0036+(1-down)*.34);pl.localToWorld(vb);const li=Math.sin(set*Math.PI);va.lerp(vb,set);va.y+=li*.12*K;va.z+=li*.35*K}
         disc.position.copy(va);qa.copy(m.quaternion);qb.copy(pl.quaternion);disc.quaternion.slerpQuaternions(qa,qb,set);disc.scale.setScalar(mix(s,K,set))}
-      const yaw=mix(.025,-.415,sw)-Math.min(.38,Math.max(0,spin-2)*.0011);PL.pose(spin,Math.max(lift,up1*sw),mix(yaw,.025,rest),on)});
+      const yaw=mix(.025,-.415,sw)-Math.min(.38,Math.max(0,spin-2)*.0011)*sw;PL.pose(spin,Math.max(lift,up1*sw),mix(yaw,.025,rest),on)});
     /* 地球儀 */
     const ga=1-go;
     gw.visible=ga>.01;gb.opacity=ga;gb.depthWrite=ga>.5;dots.opacity=ga*.9;ln.opacity=ga*.5;pt.opacity=ga;
@@ -133,7 +134,7 @@ async function glView(){
   outline(){const P=(o,L)=>L.map(v=>{va.set(...v);o.localToWorld(va);va.project(cam);return[(va.x+1)/2*vw,(1-va.y)/2*vh]}),B=(a,b)=>[0,1,2,3,4,5,6,7].map(i=>[i&1?a[0]:b[0],i&2?a[1]:b[1],i&4?a[2]:b[2]]),m=cs.find(m=>m.i===Math.round(p));m.updateMatrixWorld();pl.updateMatrixWorld();peel.updateMatrixWorld();disc.updateMatrixWorld();
     const n=new T.Vector3(0,0,1).applyQuaternion(m.quaternion),d=[];if(disc.visible)for(let i=0;i<48;i++){va.set(Math.cos(i*.131)*.476,Math.sin(i*.131)*.476,0);disc.localToWorld(va);vb.copy(va);m.worldToLocal(vb);if(Math.abs(vb.x)<.5&&Math.abs(vb.y)<.5)d.push(+(vb.z).toFixed(3))}
     return{u,j:P(m,B([.5,.5,.011],[-.5,-.5,-.011])),pl:pl.visible?[P(pl,B([.76,.58,.0],[-.76,-.58,-.19])),P(pl,B([.56,.55,.18],[.25,.18,0]))]:null,f:peel.visible?P(peel,B([.52,.52,0],[-.52,-.52,0])):null,d:d.length?[Math.min(...d),Math.max(...d)]:null}},
-  hit(x,y){ray.setFromCamera(new T.Vector2(x/vw*2-1,1-y/vh*2),cam);if(u>0&&ray.intersectObject(pl,true)[0]&&pl.visible)return Math.round(p);const h=ray.intersectObjects(cs.filter(m=>m.visible),false)[0];return h?h.object.i:null},
+  hit(x,y){ray.setFromCamera(new T.Vector2(x/vw*2-1,1-y/vh*2),cam);if(u>0&&ray.intersectObject(pl,true)[0]&&pl.visible)return'pl';const h=ray.intersectObjects(cs.filter(m=>m.visible),false)[0];return h?h.object.i:null},
   async sharp(a){if(big.has(a))return;const im=new Image();im.src=`img/${a.k}-l.jpg`;try{await im.decode()}catch{return}for(const[k,v]of big)if(big.size>3){v.dispose();big.delete(k)}big.set(a,tex(im));wake()}}
 }
 
@@ -146,23 +147,31 @@ function deco(){tp.style.transform=`translateX(${-(mod(p+.5,N)-.5)*U}px)`;const 
 
 /* ---------- 文字 ---------- */
 function caption(){const a=alb(Math.round(p));if(a===cur)return;cur=a;$('ct').textContent=a.t;$('ct').style.fontSize=a.t.length>18?'clamp(24px,3.4vw,46px)':'';$('cm').textContent=`${a.a} · ${a.co} · ${a.y}`;$('pin').firstChild.textContent=a.ci}
-function open(){if(O)return;if(!V){t=p=Math.round(t)}t=Math.round(t);O=1;spin=0;rest=up1=0;const a=alb(t);dropped=mute;if(!mute)sound.prime(a.k);
+/* 開く画面の中身を差し替え、そのタップの中で次の曲を用意する（iPhoneで鳴らすため） */
+function fill(a){dropped=mute;if(!mute)sound.prime(a.k);
   $('it').textContent=a.t;$('it').style.fontSize=a.t.length>18?'clamp(26px,3.4vw,46px)':'';$('im').textContent=`${a.a}\n${a.ci}, ${a.co}\n${a.on} · ${a.n} tracks`;$('ix').textContent=a.x;$('ia').href=AM+a.am;$('iw').href=a.src||W+a.w;$('info').scrollTop=0;
-  $('bg').firstChild.style.setProperty('--c',a.c);V?.sharp(a);ui();$('it').focus({preventScroll:true});wake()}
+  $('bg').firstChild.style.setProperty('--c',a.c);V?.sharp(a)}
+function open(){if(O)return;t=Math.round(t);if(!V)p=t;O=1;spin=rest=up1=so=si=0;fill(alb(t));ui();$('it').focus({preventScroll:true});wake()}
+/* 開いたまま隣へ: 盤をしまい、ジャケットを入れ替えて、また開ける */
+function nav(d){t=Math.round(t)+d;if(O){dir=d;fill(alb(t));if(!V)p=t;if(!rm.matches)$('info').firstElementChild.animate([{opacity:0},{opacity:1}],350)}wake()}
+function land(v){p=t;u=v;so=spin=rest=up1=0}
 function close(){if(!O)return;O=0;sound.lift();if(u>.995)u=.995;ui();$('open').focus({preventScroll:true});wake()}
-function ui(){for(const i of['info','back'])$(i).classList.toggle('gone',!O);for(const i of['cap','tape'])$(i).classList.toggle('gone',!!O);$('pin').classList.toggle('gone',!!O);$('pin').classList.toggle('l',narrow);document.querySelector('.name').classList.toggle('gone',!!O)}
+function ui(){for(const i of['info','back','nv'])$(i).classList.toggle('gone',!O);for(const i of['cap','tape'])$(i).classList.toggle('gone',!!O);$('pin').classList.toggle('gone',!!O);$('pin').classList.toggle('l',narrow);document.querySelector('.name').classList.toggle('gone',!!O)}
 
 /* 動いている間だけ描く */
 function wake(){if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
 function tick(now){raf=0;const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(rm.matches){p=t;u=O}else{
+  if(!O)si=so=0;
+  if(rm.matches){if(p!==t)land(O);u=O}else{
     /* しまい終わる前に次を選んだら、急いでしまってから進む */
-    if(u>0&&Math.abs(t-p)>.12)u=Math.max(0,u-dt/.7);
+    if(O&&u>.1&&p!==t&&Math.abs(t-p)>.12){if(u>.34)u=Math.max(.34,u-dt*.75);else if((so+=dt/.28)>=1){land(.1);si=1}}
+    else if(si>0&&O){si=Math.max(0,si-dt/.45)}
+    else if(u>0&&Math.abs(t-p)>.12)u=Math.max(0,u-dt/.7);
     else{p+=(t-p)*(1-Math.exp(-dt*11));if(Math.abs(t-p)<.0004)p=t;if(!O||Math.abs(t-p)<.12)u=clamp(u+(O?dt/SHOW:-dt/HIDE),0,1)}
 if(u>.825)spin+=dt*3.49*ss((u-.825)/.06)}
   /* 針が盤に触れたら鳴らす。止めている間は針を上げ、曲が終わったら元の場所へ戻す */
-  if(O&&!dropped&&u>=.99){dropped=true;sound.drop()}
-  {const st=sound.state,e=1-Math.exp(-dt*5),end=st==='ended'?1:0;up1+=((end&&rest>.97?0:end||st==='paused'||rest>.03?1:0)-up1)*e;if(up1>.6||!end)rest+=(end-rest)*(1-Math.exp(-dt*2.4))}
+  if(O&&p===t&&!dropped&&u>=.99){dropped=true;sound.drop()}
+  if(O&&p===t&&!si){const st=sound.state,e=1-Math.exp(-dt*5),end=st==='ended'?1:0;up1+=((end&&rest>.97?0:end||st==='paused'||rest>.03?1:0)-up1)*e;if(up1>.6||!end)rest+=(end-rest)*(1-Math.exp(-dt*2.4))}
   caption();deco();$('bg').firstChild.style.opacity=win(u,.05,.5);V?.draw();
   if(p!==t||u!==O||held||(u>0&&!rm.matches))raf=requestAnimationFrame(tick)}
 
@@ -170,18 +179,19 @@ if(u>.825)spin+=dt*3.49*ss((u-.825)/.06)}
 const settle=ms=>{clearTimeout(snap);snap=setTimeout(()=>{t=Math.round(t);wake()},ms)};
 stage.addEventListener('wheel',e=>{e.preventDefault();if(O)return;const k=e.deltaMode===1?32:e.deltaMode===2?vh:1,d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;t=clamp(t+clamp(d*k,-240,240)/210,p-3,p+3);wake();settle(130)},{passive:false});
 stage.addEventListener('pointerdown',e=>{if(held||e.button)return;held={id:e.pointerId,x:e.clientX,y:e.clientY,t,m:0,v:0,lx:e.clientX,ly:e.clientY,lt:e.timeStamp};clearTimeout(snap);stage.setPointerCapture(e.pointerId);wake()});
-stage.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){px=e.clientX/vw-.5;wake()}if(!held||held.id!==e.pointerId)return;const dx=e.clientX-held.x,dy=e.clientY-held.y;held.m=Math.max(held.m,Math.hypot(dx,dy));if(held.m<8||O)return;stage.classList.add('drag');
+stage.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){px=e.clientX/vw-.5;wake();stage.style.cursor=O&&u===1&&typeof V?.hit(e.clientX,e.clientY)==='number'?'pointer':''}if(!held||held.id!==e.pointerId)return;const dx=e.clientX-held.x,dy=e.clientY-held.y;held.m=Math.max(held.m,Math.hypot(dx,dy));if(held.m<8||O)return;stage.classList.add('drag');
   const k=J*.62,mv=(e.clientX-held.lx+e.clientY-held.ly)/k,ms=Math.max(1,e.timeStamp-held.lt);held.v=mix(held.v,mv/ms,.5);held.lx=e.clientX;held.ly=e.clientY;held.lt=e.timeStamp;t=held.t-(dx+dy)/k;wake()});
 const up=e=>{if(!held||held.id!==e.pointerId)return;const h=held;held=null;stage.classList.remove('drag');
-  if(h.m<8&&e.type==='pointerup'){if(O&&u<1){u=1;wake();return}const i=V?.hit(e.clientX,e.clientY);if(O){if(i==null)close();else if(!mute)sound.toggle()}else if(i!=null){if(i===Math.round(p))open();else{t=i;wake()}}else{t=Math.round(t);wake()}return}
+  if(O&&h.m>=8&&e.type==='pointerup'){const dx=e.clientX-h.x;if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(e.clientY-h.y))nav(dx<0?1:-1);return}
+  if(h.m<8&&e.type==='pointerup'){if(O&&(u<1||p!==t)){land(1);si=0;wake();return}const i=V?.hit(e.clientX,e.clientY);if(O){if(i!=='pl')close();else if(!mute)sound.toggle()}else if(i!=null){if(i===Math.round(p)){if(u<=0)open()}else{t=i;wake()}}else{t=Math.round(t);wake()}return}
   if(!O){if(e.timeStamp-h.lt<80)t-=clamp(h.v*170,-2.4,2.4);t=Math.round(t);wake()}};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-$('prev').onclick=()=>{t=Math.round(t)-1;wake()};$('next').onclick=()=>{t=Math.round(t)+1;wake()};$('open').onclick=open;$('back').onclick=close;
-addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(O)return;else if(/^Arrow(Right|Down)$/.test(e.key)){e.preventDefault();$('next').onclick()}else if(/^Arrow(Left|Up)$/.test(e.key)){e.preventDefault();$('prev').onclick()}});
+$('prev').onclick=$('p2').onclick=()=>nav(-1);$('next').onclick=$('n2').onclick=()=>nav(1);$('open').onclick=open;$('back').onclick=close;
+addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1,...(O?{}:{ArrowDown:1,ArrowUp:-1})}[e.key];if(e.key==='Escape')close();else if(d){e.preventDefault();nav(d)}});
 function fallback(){if($('fb'))return;const f=document.createElement('div');f.id='fb';A.forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',a.t);const m=new Image();m.src=a.im.src;m.alt='';b.append(m);b.onclick=()=>{t=p=i;open()};f.append(b)});stage.append(f)}
 addEventListener('resize',()=>{size();ui();wake()});rm.addEventListener('change',wake);
 
 const L=$('load');let done=0;const sz=innerWidth<760?'s':'m';
 await Promise.all([...A.map(async a=>{a.im=new Image();a.im.src=`img/${a.k}-${sz}.jpg`;try{await a.im.decode()}catch{}L.textContent=`レコードを並べています ${++done}/${N}`}),Promise.race([document.fonts.load('900 40px "Zen Kaku Gothic New"','あ1').catch(()=>{}),new Promise(r=>setTimeout(r,2500))])]);
 try{V=await glView()}catch(e){console.warn('3D unavailable',e);fallback()}
-window.__o=()=>V.outline();t=A.findIndex(a=>a.k==='lux');p=rm.matches?t:t-2.2;size();V?.warm();L.remove();ui();wake();
+window.__o=()=>({...V.outline(),s:sound.state});t=A.findIndex(a=>a.k==='lux');p=rm.matches?t:t-2.2;size();V?.warm();L.remove();ui();wake();

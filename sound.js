@@ -79,12 +79,13 @@ export function makeSound({onState=()=>{},volume=.8}={}){
   return api;
 }
 
-const TEXT={ready:'針が下りると鳴ります',loading:'読み込み中',playing:'止める',paused:'鳴らす',blocked:'針を下ろす',ended:'もう一度聴く',error:'もう一度試す'};
+// 鳴っている間は一時停止、それ以外は再生のアイコン
+const ICON={play:'<path d="M7 4.6v14.8a.8.8 0 0 0 1.2.7l12-7.4a.8.8 0 0 0 0-1.4l-12-7.4A.8.8 0 0 0 7 4.6z"/>',pause:'<path d="M7 4h3.4v16H7zM13.6 4H17v16h-3.4z"/>'};
 
 /* 曲名、鳴らすボタン、Appleのバッジ（規約で必要）を box の中に作る */
 export function mountSound(box,sound){
   box.classList.add('snd');
-  box.innerHTML=`<p class="snd-t"></p><button type="button" class="snd-b"></button><i class="snd-p" aria-hidden="true"><i></i></i>
+  box.innerHTML=`<div class="snd-r"><button type="button" class="snd-b"></button><div><p class="snd-t"></p><i class="snd-p" aria-hidden="true"><i></i></i></div></div>
 <div class="snd-a"><a target="_blank" rel="noopener"><img alt="Listen on Apple Music" width="140" height="41"></a><small>provided courtesy of iTunes</small></div>`;
   const q=s=>box.querySelector(s),title=q('.snd-t'),btn=q('.snd-b'),bar=q('.snd-p i'),link=q('.snd-a a'),img=q('img');
   img.onerror=()=>{img.replaceWith('Apple Musicで聴く')};
@@ -93,8 +94,8 @@ export function mountSound(box,sound){
   let raf=0;const step=()=>{bar.style.transform=`scaleX(${sound.state==='ended'?1:Math.min(1,sound.time/sound.duration)})`;raf=sound.state==='playing'?requestAnimationFrame(step):0};
   return()=>{ // onState のたびに呼ぶ
     const tr=sound.track;box.hidden=!tr;if(!tr)return;
-    title.textContent=`♪ ${tr.t}（30秒の試聴）`;link.href=tr.url;
-    btn.textContent=TEXT[sound.state]||'';btn.disabled=sound.state==='ready'||sound.state==='loading';
+    title.textContent=`${tr.t}（30秒の試聴）`;link.href=tr.url;
+    const on=sound.state==='playing'||sound.state==='loading';btn.innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[on?'pause':'play']}</svg>`;btn.setAttribute('aria-label',on?'一時停止':'再生');btn.disabled=sound.state==='ready'||sound.state==='loading';
     cancelAnimationFrame(raf);step();
   };
 }
