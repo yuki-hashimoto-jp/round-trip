@@ -40,6 +40,7 @@ export function makeSound({onState=()=>{},volume=.8}={}){
   el.addEventListener('ended',()=>{if(state==='playing')set('ended')});
   el.addEventListener('error',()=>{if(state==='playing')recover(++job)});
   el.addEventListener('pause',()=>{if(state==='playing'&&!el.ended&&!fade)set('paused')}); // 電話やイヤホンの操作で止まったとき
+  el.addEventListener('playing',()=>{if(state==='paused'&&key&&!el.paused&&!fade)set('playing')}); // そのあと端末側が再開したとき
   addEventListener('pagehide',()=>api.lift(0));
 
   const api={
@@ -86,7 +87,7 @@ const ICON={play:'<path d="M7 4.6v14.8a.8.8 0 0 0 1.2.7l12-7.4a.8.8 0 0 0 0-1.4l
 export function mountSound(box,sound){
   box.classList.add('snd');
   box.innerHTML=`<div class="snd-r"><button type="button" class="snd-b"></button><div><p class="snd-t"></p><i class="snd-p" aria-hidden="true"><i></i></i></div></div>
-<div class="snd-a"><a target="_blank" rel="noopener"><img alt="Listen on Apple Music" width="140" height="41"></a><small>provided courtesy of iTunes</small></div>`;
+<div class="snd-a"><a target="_blank" rel="noopener"><img alt="Listen on Apple Music" width="121" height="41"></a><small>provided courtesy of iTunes</small></div>`;
   const q=s=>box.querySelector(s),title=q('.snd-t'),btn=q('.snd-b'),bar=q('.snd-p i'),link=q('.snd-a a'),img=q('img');
   img.onerror=()=>{img.replaceWith('Apple Musicで聴く')};
   img.src=BADGE;
@@ -99,5 +100,5 @@ export function mountSound(box,sound){
     cancelAnimationFrame(raf);step();
   };
 }
-// Appleの公式バッジ。公開前に、公式の画像をこの場所に置く。無い間は文字のリンクになる
+// Appleの公式バッジ（toolbox.marketingtools.apple.com の en-us.svg をそのまま）。色や形は変えない
 export const BADGE='img/apple-music-badge.svg';
