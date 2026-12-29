@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ROSALÍA</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f2f1ed;--c:#7f9cc4;--gut:max(20px,5vw)}
+*{box-sizing:border-box;min-width:0}
+html{background:#0b0b0d;scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{margin:0;color:var(--ink);font:17px/1.9 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,p{margin:0}
+h1,h2{font-weight:900;line-height:1.05;letter-spacing:-.01em;overflow-wrap:anywhere}
+h1{font-size:clamp(56px,8.8vw,140px)}
+h2{font-size:clamp(38px,5.6vw,84px)}
+a,button{color:inherit;font:inherit}
+:focus-visible{outline:2px solid;outline-offset:4px;border-radius:4px}
+#bg,#gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh}
+#bg{background:radial-gradient(110% 90% at var(--cx,67%) 50%,var(--c) -40%,#0b0b0d 78%)}
+#gl{display:block;touch-action:pan-y;cursor:grab}#gl:active{cursor:grabbing}
+#bg+canvas+i{position:fixed;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,#0b0b0dd9 62%);pointer-events:none}
+main{position:relative;pointer-events:none}
+article{position:fixed;left:var(--gut);bottom:max(104px,13vh);width:min(37vw,470px);visibility:hidden;opacity:0;will-change:opacity}
+article.on{pointer-events:auto}
+article p{margin-top:18px}
+.y{margin:0 0 8px;font-weight:500;font-size:18px;line-height:1.4}
+.s{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:14px}
+.s a{padding:8px 0;font-weight:500;text-underline-offset:5px}
+dl{display:flex;gap:30px;margin:22px 0 0}dt{font-size:14px;line-height:1.4}dd{margin:0;font-weight:900;font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}
+dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+#s0{width:auto;right:var(--gut)}
+.back{display:inline-flex;align-items:center;gap:14px;margin-top:22px;text-decoration:none;font-weight:500}.back img{width:72px;height:72px;display:block}.back span{text-decoration:underline;text-underline-offset:5px}
+.src{font-size:14px;line-height:1.7}
+.name{position:fixed;top:14px;right:var(--gut);font-weight:900;font-size:22px;line-height:44px}
+nav{position:fixed;left:var(--gut);right:var(--gut);bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:6px}
+nav button{flex:1;min-height:44px;padding:10px 0 0;background:none;border:0;text-align:left;cursor:pointer;font-size:14px;line-height:1.4;position:relative;white-space:nowrap}
+nav button::before,nav i{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:currentColor;opacity:.32}
+nav i{opacity:1;transform-origin:0 0;transform:scaleX(0)}
+nav button[aria-current]{font-weight:900}
+@media(max-width:759px){
+ body{font-size:16px;line-height:1.75}
+ article{right:var(--gut);width:auto;bottom:84px}article p{margin-top:10px}
+ .y{margin:0 0 4px;font-size:16px}h2{font-size:clamp(36px,11vw,56px)}h1{font-size:clamp(52px,18.5vw,120px)}
+ dl{margin-top:12px;gap:22px}dd{font-size:32px}.s{margin-top:4px}.back{margin-top:10px}.back img{width:52px;height:52px}.src{font-size:13px}
+ nav button{font-size:13px}
+ #bg+canvas+i{height:62%;background:linear-gradient(transparent,#0b0b0db8 38%,#0b0b0de6 62%)}
+}
+.flat article{position:static;visibility:visible;opacity:1;width:auto;padding:40px var(--gut);pointer-events:auto}.flat nav,.flat #gl{display:none}.flat main{height:auto!important}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="gl" role="img" aria-label="点の集まりでできた、ロザリアを思わせる人の姿。スクロールでアルバムごとの衣装に変わる"></canvas>
+<i></i>
+<main id="m">
+<article id="s0"><p class="y" lang="en">Singer, songwriter from Spain</p><h1 translate="no">ROSALÍA</h1><p>スクロールすると、盤から立ち上がります。</p></article>
+<article><p class="y" lang="en">Born 1992, near Barcelona</p><h2>どんな人？</h2><p>バルセロナ近郊の町、サン・エステベ・セスロビレスで育ちました。13歳でカマロン・デ・ラ・イスラの歌を偶然聴いて、フラメンコに夢中になります。音楽大学で学びながら、その古い歌を、今の音楽に作り変えていきました。</p><dl><div><dt>ラテン・グラミー賞</dt><dd>16</dd></div><div><dt>グラミー賞</dt><dd>2</dd></div></dl></article>
+<article><p class="y">2017</p><h2 translate="no" lang="es">Los Ángeles</h2><p>デビュー作は、フラメンコの古い歌のカバー集。ギターのラウル・レフレーと組んで作りました。はでな音はほとんどなく、声とギターが向き合っています。</p><p class="s"><a href="https://music.apple.com/us/album/catalina/1440865143?i=1440865298" target="_blank" rel="noopener">Catalina</a><a href="https://music.apple.com/us/album/de-plata/1440865143?i=1440865289" target="_blank" rel="noopener">De Plata</a></p></article>
+<article><p class="y">2018</p><h2 translate="no" lang="es">El Mal Querer</h2><p>音楽大学の卒業制作として始まったアルバム。13世紀の小説『フラメンカ』が下敷きで、11曲がそれぞれ物語の1章になっています。まわりの11の星は、その章の数です。</p><p class="s"><a href="https://music.apple.com/us/album/malamente-cap-1-augurio/1436309944?i=1436310304" target="_blank" rel="noopener">Malamente</a><a href="https://music.apple.com/us/album/pienso-en-tu-mir%C3%A1-cap-3-celos/1436309944?i=1436310376" target="_blank" rel="noopener">Pienso en tu mirá</a></p></article>
+<article><p class="y">2022</p><h2 translate="no">MOTOMAMI</h2><p>題名は、バイクに乗せて街を走ってくれたお母さんにちなんだもの。レゲトンを自分流に組み替えて、この年、Metacriticで最も評価の高いアルバムになりました。</p><p class="s"><a href="https://music.apple.com/us/album/saoko/1607918350?i=1607918359" target="_blank" rel="noopener">SAOKO</a><a href="https://music.apple.com/us/album/candy/1607918350?i=1607918366" target="_blank" rel="noopener">CANDY</a></p></article>
+<article><p class="y">2025</p><h2 translate="no">LUX</h2><p>聖女たちの物語をもとに、14の言語で歌ったアルバム。発音から学び、完成まで2〜3年かかりました。まわりを回っているのが、その14の言語です。</p><p class="s"><a href="https://music.apple.com/us/album/berghain/1848167516?i=1848167528" target="_blank" rel="noopener">Berghain</a><a href="https://music.apple.com/us/album/la-perla/1848167516?i=1848167530" target="_blank" rel="noopener">La Perla</a></p></article>
+<article><h2>盤に戻る</h2><a class="back" href="../../index.html"><img src="lux-s.jpg" alt="LUXのジャケット"><span>レコードの棚へ</span></a><p class="src">姿は創作です。写真は貼ったり加工したりせず、比率を測る見本にしました。<br>紹介文の元のページ：<a href="https://en.wikipedia.org/wiki/Rosal%C3%ADa" target="_blank" rel="noopener">ROSALÍA</a>、<a href="https://en.wikipedia.org/wiki/Los_%C3%81ngeles_(album)" target="_blank" rel="noopener">Los Ángeles</a>、<a href="https://en.wikipedia.org/wiki/El_mal_querer" target="_blank" rel="noopener">El Mal Querer</a>、<a href="https://en.wikipedia.org/wiki/Motomami" target="_blank" rel="noopener">MOTOMAMI</a>、<a href="https://en.wikipedia.org/wiki/Lux_(Rosal%C3%ADa_album)" target="_blank" rel="noopener">LUX</a></p></article>
+</main>
+<p class="name" translate="no">Round Trip</p>
+<nav aria-label="年代"></nav>
+<script src="../link.js"></script>
+<script type="module" src="engine.js"></script>
+</body>
+</html>

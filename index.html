@@ -6,7 +6,14 @@
 <meta name="robots" content="noindex,nofollow,noimageindex">
 <meta name="description" content="好きなアルバム22枚で世界を一周する、レコード紹介サイト">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;900&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="albums.js">
+<link rel="modulepreload" href="doors.js">
+<link rel="modulepreload" href="config.js">
+<link rel="modulepreload" href="sound.js">
+<link rel="modulepreload" href="tracks.js">
+<link rel="modulepreload" href="three.module.min.js">
 <link rel="stylesheet" href="sound.css">
 <style>
 @property --c{syntax:"<color>";inherits:true;initial-value:#333}
@@ -62,6 +69,13 @@ h1,h2{margin:0;font-weight:900;line-height:1.1;font-size:clamp(34px,5.6vw,72px);
 #tape button.on{color:var(--ink);font-weight:500}
 #fb{position:fixed;inset:70px 0 200px;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--gut)}#fb button{flex:none;height:100%;aspect-ratio:1;scroll-snap-align:center;padding:0}#fb img{width:100%;height:100%}
 @media(max-width:759px){#cap{bottom:84px}#tape{height:74px}}
+/* 歌手ページ */
+#who{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 0 6px;padding:0 16px 0 18px;border:1px solid #8d8d92;border-radius:22px;color:var(--ink);font-weight:500;background:#0b0b0d66}
+#door{position:fixed;inset:0;visibility:hidden}#door.on{visibility:visible}
+#door iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .6s;color-scheme:dark}
+#door.show iframe{opacity:1}#door.plain{background:var(--bg);animation:in .35s}@keyframes in{from{opacity:0}}
+#leave{position:absolute;left:var(--gut);top:14px;border:1px solid #6b6b70;border-radius:22px;padding:0 20px;background:#0b0b0dcc}
+#door p{position:absolute;left:0;right:0;bottom:40px;margin:0;text-align:center;color:var(--dim);opacity:0;transition:opacity .4s}#door.late p{opacity:1}
 </style>
 </head>
 <body>
@@ -83,6 +97,7 @@ h1,h2{margin:0;font-weight:900;line-height:1.1;font-size:clamp(34px,5.6vw,72px);
   <h2 id="it" tabindex="-1"></h2><p class="meta" id="im" lang="en"></p><div id="snd"></div><p class="txt" id="ix"></p>
   <a id="ia" target="_blank" rel="noopener">Apple Musicで聴く</a><a id="iw" target="_blank" rel="noopener">紹介文の元のページ</a>
 </div></section>
+<div id="door"><p role="status">歌手ページを準備しています</p><button id="leave" type="button">レコードに戻る</button></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

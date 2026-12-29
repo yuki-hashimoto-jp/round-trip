@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Zartmann</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f2f1ed;--c:#8f7434;--gut:max(20px,5vw)}
+*{box-sizing:border-box;min-width:0}
+html{background:#0b0b0d;scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{margin:0;color:var(--ink);font:17px/1.9 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,p{margin:0}
+h1,h2{font-weight:900;line-height:1.05;letter-spacing:-.01em;overflow-wrap:anywhere}
+h1{font-size:clamp(56px,8.8vw,140px)}
+h2{font-size:clamp(38px,5.6vw,84px)}
+a,button{color:inherit;font:inherit}
+:focus-visible{outline:2px solid;outline-offset:4px;border-radius:4px}
+#bg,#gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh}
+#bg{background:radial-gradient(110% 90% at var(--cx,67%) 50%,var(--c) -40%,#0b0b0d 78%)}
+#gl{display:block;touch-action:pan-y;cursor:grab}#gl:active{cursor:grabbing}
+#bg+canvas+i{position:fixed;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,#0b0b0dd9 62%);pointer-events:none}
+main{position:relative;pointer-events:none}
+article{position:fixed;left:var(--gut);bottom:max(104px,13vh);width:min(37vw,470px);visibility:hidden;opacity:0;will-change:opacity}
+article.on{pointer-events:auto}
+article p{margin-top:18px;text-shadow:0 0 12px #0b0b0d,0 0 4px #0b0b0d}
+h2.long{font-size:clamp(34px,4vw,60px)}
+.y{margin:0 0 8px;font-weight:500;font-size:18px;line-height:1.4}
+.s{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:14px}
+.s a{padding:8px 0;font-weight:500;text-underline-offset:5px}
+dl{display:flex;gap:30px;margin:22px 0 0}dt{font-size:14px;line-height:1.4}dd{margin:0;font-weight:900;font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}
+dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+#s0{width:auto;right:var(--gut)}
+.back{display:inline-flex;align-items:center;gap:14px;margin-top:22px;text-decoration:none;font-weight:500}.back i{flex:none;width:72px;height:72px;border-radius:50%;background:radial-gradient(#0b0b0d 5%,#d8301f 6% 33%,#0000 34%),repeating-radial-gradient(#d8bc78 0 2px,#b3954f 3px 4px)}.back span{text-decoration:underline;text-underline-offset:5px}
+.src{font-size:14px;line-height:1.7}
+.name{position:fixed;top:14px;right:var(--gut);font-weight:900;font-size:22px;line-height:44px;text-shadow:0 0 14px #0b0b0d,0 0 5px #0b0b0d}
+nav{position:fixed;left:var(--gut);right:var(--gut);bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:6px}
+nav button{flex:1;min-height:44px;padding:10px 0 0;background:none;border:0;text-align:left;cursor:pointer;font-size:14px;line-height:1.4;position:relative;white-space:nowrap}
+nav button::before,nav i{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:currentColor;opacity:.32}
+nav i{opacity:1;transform-origin:0 0;transform:scaleX(0)}
+nav button[aria-current]{font-weight:900}
+@media(max-width:759px){
+ body{font-size:16px;line-height:1.75}
+ article{right:var(--gut);width:auto;bottom:84px}article p{margin-top:10px}
+ .y{margin:0 0 4px;font-size:16px}h2{font-size:clamp(36px,11vw,56px)}h2.long{font-size:clamp(28px,8.4vw,44px)}h1{font-size:clamp(52px,18.5vw,120px)}
+ dl{margin-top:12px;gap:22px}dd{font-size:32px}.s{margin-top:4px}.back{margin-top:10px}.back i{width:52px;height:52px}.src{font-size:13px}
+ nav button{font-size:13px}
+ #bg+canvas+i{height:62%;background:linear-gradient(transparent,#0b0b0db8 38%,#0b0b0de6 62%)}
+}
+.flat article{position:static;visibility:visible;opacity:1;width:auto;padding:40px var(--gut);pointer-events:auto}.flat nav,.flat #gl{display:none}.flat main{height:auto!important}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="gl" role="img" aria-label="点の集まりでできた、顔のない巻き毛の人の姿と、石の壁、赤いバイク、氷と火、文字の幕。スクロールで年ごとの場面に変わる"></canvas>
+<i></i>
+<main id="m">
+<article id="s0"><p class="y" lang="en">Singer, rapper, songwriter from Berlin, Germany</p><h1 translate="no">Zartmann</h1><p>スクロールすると、盤がほどけます。</p></article>
+<article><p class="y" lang="en">From Berlin, Germany</p><h2>どんな人？</h2><p>ベルリンの街と恋のことを、ラップと歌のあいだで歌う人。2021年に「2 Blocks」で出てきたあと、契約のもめごとで曲を出せない時期がありました。2026年3月には、育った場所のすぐ近くの約9000人の会場で、ツアーを締めくくっています。</p><p class="s"><a href="https://music.apple.com/de/album/wie-du-manchmal-fehlst/1747335607?i=1747335834" target="_blank" rel="noopener" lang="de">wie du manchmal fehlst</a></p></article>
+<article><p class="y">2024</p><h2 translate="no" lang="de">dafür bin ich frei</h2><p>契約から自由になったあとに出した、8曲入りのEP。街のことや、だれかが恋しい気持ちを歌っています。ドイツのアルバムチャートで6位。赤いバイクは、ジャケットがもとです。</p><p class="s"><a href="https://music.apple.com/de/album/daf%C3%BCr-bin-ich-frei/1747335607?i=1747335615" target="_blank" rel="noopener" lang="de">dafür bin ich frei</a><a href="https://music.apple.com/de/album/eehhhyyy/1747335607?i=1747335617" target="_blank" rel="noopener" lang="de">eehhhyyy</a></p></article>
+<article><p class="y">2025</p><h2 translate="no" lang="de">schönhauser EP</h2><p>うまくいかない恋を、始まりから順にたどる作品。「tau mich auf」は「ぼくをとかして」という意味で、ドイツのシングルチャートで1位になりました。題名は、地元の駅の名前からです。</p><p class="s"><a href="https://music.apple.com/de/album/tau-mich-auf/1792022091?i=1792022106" target="_blank" rel="noopener" lang="de">tau mich auf</a><a href="https://music.apple.com/de/album/lass-es-gehen/1792022091?i=1792022427" target="_blank" rel="noopener" lang="de">lass es gehen</a></p></article>
+<article><p class="y">2026</p><h2 class="long" translate="no" lang="de">Weißt du überhaupt noch wer ich bin?</h2><p>ツアーの終わりに出したシングル。長年の仲間、アーロンと書きました。題名は「ぼくがだれか、まだわかる？」という意味です。</p><p class="s"><a href="https://music.apple.com/de/album/wei%C3%9Ft-du-%C3%BCberhaupt-noch-wer-ich-bin/1879513611?i=1879514040" target="_blank" rel="noopener" lang="ja">この曲を聴く</a><a href="https://music.apple.com/de/album/bad-d%C3%BCren/6833098886?i=6833098888" target="_blank" rel="noopener" lang="de">Bad Düren</a></p></article>
+<article><h2>盤に戻る</h2><a class="back" href="../../index.html"><i></i><span>レコードの棚へ</span></a><p class="src">場面は、作品の印象から作った創作です。<br>紹介文の元のページ：<a href="https://en.wikipedia.org/wiki/Zartmann" target="_blank" rel="noopener">Zartmann</a>、<a href="https://www.musikexpress.de/zartmann-im-fokus-er-ist-nicht-zu-stoppen-3016015/" target="_blank" rel="noopener">Musikexpress</a>、<a href="https://www.berliner-zeitung.de/article/prenzlauer-berg-auf-nr-1-der-single-charts-wie-zartmann-berlin-und-den-rest-von-deutschland-auftaut-2294047" target="_blank" rel="noopener">Berliner Zeitung</a>、<a href="https://www.tagesspiegel.de/kultur/das-wichtigste-konzert-meines-lebens-zartmann-liefert-einen-furiosen-auftritt-in-berlin-15328065.html" target="_blank" rel="noopener">Tagesspiegel</a>、<a href="https://fm4.orf.at/stories/3052645/" target="_blank" rel="noopener">FM4</a>、<a href="https://en.wikipedia.org/wiki/Tau_mich_auf" target="_blank" rel="noopener">Tau mich auf</a></p></article>
+</main>
+<p class="name" translate="no">Round Trip</p>
+<nav aria-label="年代"></nav>
+<script src="../link.js"></script>
+<script type="module" src="engine.js"></script>
+</body>
+</html>

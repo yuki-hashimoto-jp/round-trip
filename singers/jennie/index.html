@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>JENNIE</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f2f1ed;--c:#8f1219;--gut:max(20px,5vw)}
+*{box-sizing:border-box;min-width:0}
+html{background:#0b0b0d;scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{margin:0;color:var(--ink);font:17px/1.9 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,p{margin:0}
+h1,h2{font-weight:900;line-height:1.05;letter-spacing:-.01em;overflow-wrap:anywhere}
+h1{font-size:clamp(56px,8.8vw,140px)}
+h2{font-size:clamp(38px,5.6vw,84px)}
+a,button{color:inherit;font:inherit}
+:focus-visible{outline:2px solid;outline-offset:4px;border-radius:4px}
+#bg,#gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh}
+#bg{background:radial-gradient(110% 90% at var(--cx,67%) 50%,var(--c) -40%,#0b0b0d 78%)}
+#gl{display:block;touch-action:pan-y;cursor:grab}#gl:active{cursor:grabbing}
+#bg+canvas+i{position:fixed;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,#0b0b0dd9 62%);pointer-events:none}
+main{position:relative;pointer-events:none}
+article{position:fixed;left:var(--gut);bottom:max(104px,13vh);width:min(37vw,470px);visibility:hidden;opacity:0;will-change:opacity}
+article.on{pointer-events:auto}
+article p{margin-top:18px}
+.y{margin:0 0 8px;font-weight:500;font-size:18px;line-height:1.4}
+.s{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:14px}
+.s a{padding:8px 0;font-weight:500;text-underline-offset:5px}
+dl{display:flex;gap:30px;margin:22px 0 0}dt{font-size:14px;line-height:1.4}dd{margin:0;font-weight:900;font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}
+dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+#s0{width:auto;right:var(--gut)}
+.back{display:inline-flex;align-items:center;gap:14px;margin-top:22px;text-decoration:none;font-weight:500}.back img{width:72px;height:72px;display:block}.back span{text-decoration:underline;text-underline-offset:5px}
+.back b{width:56px;height:56px;border-radius:50%;background:radial-gradient(#0b0b0d 5%,#141216 6% 32%,#c8202c 34%)}
+.src{font-size:14px;line-height:1.7}
+.name{position:fixed;top:14px;right:var(--gut);font-weight:900;font-size:22px;line-height:44px}
+nav{position:fixed;left:var(--gut);right:var(--gut);bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:6px}
+nav button{flex:1;min-height:44px;padding:10px 0 0;background:none;border:0;text-align:left;cursor:pointer;font-size:14px;line-height:1.4;position:relative;white-space:nowrap}
+nav button::before,nav i{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:currentColor;opacity:.32}
+nav i{opacity:1;transform-origin:0 0;transform:scaleX(0)}
+nav button[aria-current]{font-weight:900}
+@media(max-width:759px){
+ body{font-size:16px;line-height:1.75}
+ article{right:var(--gut);width:auto;bottom:84px}article p{margin-top:10px}
+ .y{margin:0 0 4px;font-size:16px}h2{font-size:clamp(36px,11vw,56px)}h1{font-size:clamp(52px,18.5vw,120px)}
+ dl{margin-top:12px;gap:22px}dd{font-size:32px}.s{margin-top:4px}.back{margin-top:10px}.back img{width:52px;height:52px}.src{font-size:13px}
+ nav button{font-size:13px}
+ #bg+canvas+i{height:62%;background:linear-gradient(transparent,#0b0b0db8 38%,#0b0b0de6 62%)}
+}
+.flat article{position:static;visibility:visible;opacity:1;width:auto;padding:40px var(--gut);pointer-events:auto}.flat nav,.flat #gl{display:none}.flat main{height:auto!important}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="gl" role="img" aria-label="点の集まりでできた舞台と、顔のない人の姿。スクロールで幕が開き、場面ごとに髪型と衣装が変わる"></canvas>
+<i></i>
+<main id="m">
+<article id="s0"><p class="y" lang="en">Singer, rapper from South Korea</p><h1 translate="no">JENNIE</h1><p>スクロールすると、幕が開きます。</p></article>
+<article><p class="y" lang="en">Born 1996, Seongnam</p><h2>どんな人？</h2><p>子どものころにニュージーランドで学び、2010年に韓国へ戻って練習生になりました。2016年、4人組のBLACKPINKでデビュー。いまは自分のレーベル、ODD ATELIERからソロの作品を出しています。</p><dl><div><dt>BLACKPINKの人数</dt><dd>4</dd></div><div><dt>練習生の年数</dt><dd>6</dd></div></dl></article>
+<article><p class="y">2018</p><h2 translate="no">SOLO</h2><p>はじめてのソロ曲。守られる側に見えた女の子が、ひとりで立つ強い人に変わっていくビデオです。その中に出てくる白い羽と赤いドレスから、この羽を作りました。</p><p class="s"><a href="https://music.apple.com/us/album/solo/1441819348?i=1441819350" target="_blank" rel="noopener">SOLO</a></p></article>
+<article><p class="y">2023</p><h2 translate="no">You &amp; Me</h2><p>前の年からBLACKPINKのツアーでひとりで歌っていて、あとから発売された曲。ビデオでは、大きな月の前でふたりの影が踊ります。2本のリボンは、そのふたりです。</p><p class="s"><a href="https://music.apple.com/us/album/you-me/1710020667?i=1710020675" target="_blank" rel="noopener">You &amp; Me</a></p></article>
+<article><p class="y">2025</p><h2 translate="no">Ruby</h2><p>ソロではじめてのアルバム。シェイクスピアの『お気に召すまま』に出てくる「人生の7つの段階」に、自分の歩みを重ねました。ルビーを7角形にしたのは、その数です。</p><p class="s"><a href="https://music.apple.com/us/album/like-jennie/1795979743?i=1795979745" target="_blank" rel="noopener">like JENNIE</a><a href="https://music.apple.com/us/album/mantra/1795979743?i=1795979995" target="_blank" rel="noopener">Mantra</a></p></article>
+<article><h2>盤に戻る</h2><a class="back" href="../../index.html"><b></b><span>レコードの棚へ</span></a><p class="src">姿、舞台、小物は創作です。写真は貼らず、髪型や衣装の見本にしました。<br>紹介文の元のページ：<a href="https://en.wikipedia.org/wiki/Jennie_(singer)" target="_blank" rel="noopener">JENNIE</a>、<a href="https://en.wikipedia.org/wiki/Solo_(Jennie_song)" target="_blank" rel="noopener">SOLO</a>、<a href="https://en.wikipedia.org/wiki/You_%26_Me_(Jennie_song)" target="_blank" rel="noopener">You &amp; Me</a>、<a href="https://en.wikipedia.org/wiki/Ruby_(Jennie_album)" target="_blank" rel="noopener">Ruby</a>、<a href="https://www.clashmusic.com/features/in-the-dark-i-grew-jennie-interviewed/" target="_blank" rel="noopener">Clash</a>、<a href="https://www.kapanlagi.com/korea/11-cuplikan-mv-solo-dari-jennie-blackpink-yang-bikin-gagal-fokus-so-pretty-d3f103.html" target="_blank" rel="noopener">KapanLagi</a></p></article>
+</main>
+<p class="name" translate="no">Round Trip</p>
+<nav aria-label="年代"></nav>
+<script src="../link.js"></script>
+<script type="module" src="engine.js"></script>
+</body>
+</html>
