@@ -14,20 +14,22 @@ const torus=(c,r,w,col,o)=>[face((u,v)=>{const a=u*TAU,b=v*TAU;return[c[0]+cos(a
 /* 姿。色は服と髪だけで、顔はまだない。at=立つ場所, k=大きさ, w=粒の割合 */
 const skin=H('#e3bda4'),blk=H('#2b2b33'),pink=H('#ea3f8e'),wht=H('#eeece6'),denim=H('#7f9fc0');
 const weave=(c,a=.06)=>(u,v,p)=>tint(c,1-a+a*sin(p[1]*300+p[0]*120)),slv=c=>['L','R'].map(q=>'arm'+q).reduce((o,q)=>({...o,[q]:c}),{}),lgs=c=>['L','R'].map(q=>'leg'+q).reduce((o,q)=>({...o,[q]:c}),{});
+// 2017: ジャケットの絵の、青い光の中で頬だけ暖かい顔
+const blueLight=([x,y,z],c)=>{if(z<-.02)return c;const w=clamp((.5-Math.hypot((x-.034)/.075,(y+.022)/.062))*1.6+.35),b=[[34,62,118],[58,104,168],[24,38,84]],n=.5+.5*noise(x*9,y*9,z*4),q=b[0].map((v,i)=>mix(mix(v,b[1][i],n),b[2][i],clamp(-x*7)));return q.map((v,i)=>mix(v,[226,134,98][i]*(.9+.2*n),w))};
 const LOOK=[
- {at:[0,.1,-.25],w:.09,hair:H('#5a3d2e'), // About: 白いブラウスと黒いズボン
+ {at:[0,.1,-.25],w:.09,curl:1,hair:H('#3f2920'), // About: 白いブラウスと黒いズボン
   body:(r,f)=>{const y=r[1];if(f.head>.4||f.hand>.45)return{c:skin};if(f.foot>.4||y<.09)return{c:blk,cloth:1,lift:.004};if(f.arm>.4)return{c:abs(r[0])>.56?skin:wht,cloth:1};if(y>1.38)return{c:skin};return{c:y>.98?wht:blk,cloth:1}},
   cloth:{top:{w:.075,col:(u,v,p)=>abs(u-.25)<.012&&v<.9?H('#c9c5bb'):abs(u-.25)<.02&&abs((v*9)%1-.5)<.09?H('#8f8b82'):tint(wht,.97+.03*sin(p[1]*300))},...slv({w:.03,col:(u,v)=>v>.93?tint(wht,.86):wht}),...lgs({w:.04,col:weave(blk)})},
   strands:{hair:{w:.10,sway:.25,rib:.008}}},
- {at:[0,0,.1],w:.07,hair:H('#4b3024'), // 2013: 大きめの黒いスーツ、白いタンクトップ、大きな巻き毛
+ {at:[0,0,.1],w:.07,hair:H('#3f2920'), // 2013: 大きめの黒いスーツ、白いタンクトップ、大きな巻き毛
   body:(r,f)=>{const y=r[1],z=r[2],x=abs(r[0]);if(f.head>.4||f.hand>.45)return{c:skin};if(f.foot>.4||y<.09)return{c:H('#1d1d23'),cloth:1,lift:.005};if(f.arm>.4)return{c:blk,cloth:1};if(y>1.36&&x<.1||y>1.24&&z>.02&&x<.09)return{c:skin};if(y>.95&&z>0&&x<.11)return{c:wht,cloth:1};return{c:blk,cloth:1,lift:.003}},
   cloth:{top:{w:.085,col:(u,v,p)=>{const d=abs(u-.25),e=.085*(1-v/.62);if(v<.62&&d<e)return v<.10?skin:wht;if(v<.62&&d<e+.035)return tint(H('#3a3a45'),1.15);if(d<.006)return H('#15151a');return tint(blk,.95+.07*sin(p[1]*300+p[0]*120))}},...slv({w:.035,col:weave(blk)}),...lgs({w:.055,col:(u,v,p)=>abs(u-.25)<.012?tint(blk,1.5):tint(blk,.95+.07*sin(p[1]*300))})},
   strands:{hair:{w:.17,sway:.22,rib:.0085,sp:.005}}},
- {at:[0,.2,.02],k:.98,w:.17,hair:H('#6a4430'), // 2017: 濃いピンクの短いドレスと白いスニーカー
+ {at:[0,.2,.02],k:.98,w:.17,curl:.7,hair:H('#4a3026'),paint:blueLight, // 2017: 濃いピンクの短いドレスと白いスニーカー
   body:(r,f)=>{const y=r[1],z=r[2],x=abs(r[0]);if(f.head>.4||f.hand>.4||f.arm>.45)return{c:skin};if(f.foot>.45||y<.075)return{c:y<.022?H('#cfd0da'):wht,cloth:1,lift:.006};if(y<.135)return{c:wht,cloth:1,lift:.004};if(y>1.0&&y<1.235+(z>0?.03*Math.max(0,x-.04)/.1:-.04))return{c:pink,cloth:1};if(y>.74&&y<=1.0)return{c:tint(pink,.92),cloth:1};if(z>0&&y>1.2&&y<1.42&&abs(x-(.045+.02*(1.42-y)/.2))<.012)return{c:pink,cloth:1,lift:.004};return{c:skin}},
   cloth:{top:{w:.06,col:(u,v,p)=>tint(pink,.9+.14*(sin(p[0]*330)*sin(p[1]*330)>0?1:0))},skirt:{w:.09,sway:.25,col:(u,v,p)=>v>.965?tint(pink,1.25):tint(pink,.88+.16*(sin(u*380)*sin(v*150)>0?1:0))}},
   strands:{hair:{w:.10,sway:.35,rib:.008}}},
- {at:[0,.02,0],w:.10,hair:H('#33292a'), // 2025: 白いシャツと太いジーンズ。腰から下は、レントゲンで透ける布
+ {at:[0,.02,0],w:.10,curl:.9,hair:H('#2c2324'), // 2025: 白いシャツと太いジーンズ。腰から下は、レントゲンで透ける布
   body:(r,f)=>{const y=r[1],z=r[2],x=abs(r[0]);if(f.head>.4||f.hand>.45)return{c:skin};if(f.arm>.4)return{c:abs(r[0])>.47?skin:wht,cloth:1};if(y<1.0)return{c:tint(denim,.92),cloth:1,k:CLOTH};if(y>1.38||z>0&&y>1.30&&x<(y-1.30)*.8)return{c:skin};return{c:wht,cloth:1}},
   cloth:{top:{w:.085,col:(u,v,p)=>{const d=abs(u-.25);if(v<.17&&d<.05*(1-v/.17))return skin;if(v<.2&&d<.05*(1-v/.2)+.022)return tint(wht,.8);if(d<.007)return H('#c4c1b8');if(d<.016&&abs((v*8)%1-.5)<.08)return H('#77736b');if(d>.09&&d<.17&&(abs(v-.36)<.008||v>.36&&v<.52&&(d<.095||d>.165)||abs(v-.52)<.008))return tint(wht,.82);return tint(wht,.98+.02*sin(p[1]*300))}},...slv({w:.026,col:(u,v)=>v>.86?tint(wht,.86):wht}),
    hip:{w:.03,ao:.85,kind:CLOTH,col:(u,v,p)=>jean(u,v,p,0)},legL:{w:.085,ao:.6,kind:CLOTH,col:(u,v,p)=>jean(u,v,p,1)},legR:{w:.085,ao:.6,kind:CLOTH,col:(u,v,p)=>jean(u,v,p,1)}},
@@ -35,6 +37,9 @@ const LOOK=[
 // 色の落ちたジーンズ
 function jean(u,v,p,leg){const f=abs(((u-.25+1.5)%1)-.5),th=leg?Math.exp(-((f/.13)**2))*(Math.exp(-(((v-.25)/.2)**2))*.8+Math.exp(-(((v-.52)/.05)**2))*.35):.12;if(leg&&(abs(v-.955)<.006))return H('#d99a4a');if(leg&&(abs(u-.0)<.006||abs(u-.5)<.006))return tint(denim,.6);
   return tint(H('#6d95bd').map((q,i)=>mix(q,[205,222,236][i],clamp(th))),(.80+.09*sin((p[0]+p[1])*420)+.1*noise(p[0]*2,p[1]*2))*(leg&&v>.975?1.3:1))}
+// 唇の形と色だけを、なめらかな顔の上に置く。[右, 上] は頭の中心から
+const lips=(A,c)=>A.onHead([1,-1].map(s=>face((u,v)=>{const x=(u*2-1)*.0265,a=Math.abs(u*2-1),up=(.0095-.0028*Math.exp(-((x/.0045)**2)))*Math.pow(1-a**2.2,.8),lo=.0115*Math.pow(1-a**2,.75),y=-.058+(s>0?up*v:-lo*v)-.0012*a*a;return[x,y,A.skinZ(x,y)+.0022+.004*Math.sin(v*PI)*(1-a)]},(u,v)=>tint(c,s>0?.78+.12*v:1.0+.35*Math.exp(-(((v-.45)/.22)**2)-(((u-.5)/.22)**2))-.3*(v<.08?1:0)),{nu:18,nv:5,w:9,kind:SWAY,sway:0})));
+const wine=H('#6b1230');
 const add3=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
 // 手に持つマイク。手の中から口もとへ
 function handMic(A){const h=[0,1,2].map(i=>(A.J['wrist.R'][i]+A.J['finger3-1.R'][i])/2+(i===2?.035:0)),m=add3(A.mouth,A.head.f,.035),d=add3(m,h,-1),l=Math.hypot(...d),e=d.map(x=>x/l),s=add3(h,e,-.09);return[...tube(t=>add3(s,e,t*(l+.05)),t=>.013+.006*t,H('#1c1d22'),{nv:14,w:3}),...ball(add3(m,e,-.005),[.033,.033,.033],(u,v)=>sin(u*150)*sin(v*70)>.05?H('#f3f3f3'):H('#8b9098'),{nu:30,nv:20,w:5})]}
@@ -49,7 +54,7 @@ function sound(){const L=[],deck=(u,v,p)=>tint(H('#6d5a4c'),.75+.3*(abs(sin(p[0]
   L.push(...move([...box([0,.07,0],[.3,.14,.2],H('#3b3e48')),...[-1,1].flatMap(s=>lathe([s*.07,.141,0],[[0,.008],[.018,.008],[.02,.004],[.056,.004],[.058,0]],(u,v)=>v<.35?white:abs(sin(u*PI*3))<.3?H('#2a2c33'):H('#a8653e'),{w:2.5})),...box([.09,.07,.102],[.08,.05,.004],glow('#ffcf7a')),...[-2,-1,0].map(i=>box([i*.05-.01,.06,.103],[.032,.03,.012],white)).flat()],[.42,.1,.18],[0,-.35,0]));
   // 波紋: 外へ行くほど低く、大きくゆれる
   const n=13;for(let i=0;i<n;i++){const r=.17+i*.088,y=1.4-.5*(i/n)**1.7;L.push(face((u,v)=>{const a=u*TAU;return[cos(a)*r,y+(v-.5)*(.028+.003*i),sin(a)*r]},[200,200,200,170],{kind:RING,sway:i/n,nu:96,nv:2,w:2.2-.05*i}))}
-  L.push(...avatar(0,LOOK[0]).list,dust(.02,H('#d6e2f0')));return L}
+  const A0=avatar(0,LOOK[0]);L.push(...A0.list,...lips(A0,wine),dust(.02,H('#d6e2f0')));return L}
 
 // ---- 2013: 郊外の道。街灯とシャンデリアはツアーの舞台にあったもの。白いいすの上に王冠
 function street(){const L=[];
@@ -77,7 +82,7 @@ function street(){const L=[];
   C.push(...tube(t=>{const x=(t*2-1);return[x*.225,.885+.07*cos(x*PI/2),-.31]},.03,pl,{w:1.5}));
   // 王冠
   const cr=C.length;  const g=(u,v,p)=>tint(H('#f0bd4a'),.88+.16*sin(u*60));C.push(...move([face((u,v)=>{const a=u*TAU,q=abs(((u*8)%1)*2-1),r=.125+.022*v*(1-.3);return[cos(a)*r,v*(.075+.1*q**1.3),sin(a)*r]},g,{nu:96,nv:7,w:4}),...torus([0,0,0],.127,.012,g,{nu:32,w:3}).map(q=>({...q,f:(u,v)=>{const[x,y,z]=q.f(u,v);return[x,z+.01,y]}})),...Array.from({length:8},(_,i)=>{const a=i/8*TAU;return[...ball([cos(a)*.145,.186,sin(a)*.145],.0135,glow('#fff0cc',.95),{nu:8,nv:6,w:5}),...ball([cos(a+.39)*.131,.04,sin(a+.39)*.131],.013,i%2?H('#8d1f3c'):H('#2f8f7a'),{nu:8,nv:6,w:5})]}).flat(),face((u,v)=>{const a=u*TAU,q=v*PI/2;return[.115*cos(q)*cos(a),.03+.1*sin(q),.115*cos(q)*sin(a)]},H('#5d1530'),{nu:20,nv:8})],[0,0,0],[0,0,0],1));const crown=C.splice(cr);
-  const A=avatar(1,LOOK[1]),hip=A.J['upperleg01.L'],hz=(hip[2]+A.J['upperleg01.R'][2])/2;L.push(...move(C,[(hip[0]+A.J['upperleg01.R'][0])/2,0,hz+.05],[0,0,0],(hip[1]-.075)/.43),...A.list,...A.onHead(move(crown,[0,.108,-.02],[-.12,0,.06],.86)),...handMic(A));
+  const A=avatar(1,LOOK[1]),hip=A.J['upperleg01.L'],hz=(hip[2]+A.J['upperleg01.R'][2])/2;L.push(...move(C,[(hip[0]+A.J['upperleg01.R'][0])/2,0,hz+.05],[0,0,0],(hip[1]-.075)/.43),...A.list,...A.onHead(move(crown,[0,.108,-.02],[-.12,0,.06],.86)),...lips(A,wine),...handMic(A));
   // シャンデリア
   const D=[];D.push(...lathe([0,0,0],[[0,-.2],[.03,-.18],[.012,-.14],[.05,-.08],[.075,-.03],[.03,.03],[.018,.1],[.045,.15],[.015,.2],[.008,.36]],brass,{w:2.4,nu:18}));
   for(let i=0;i<8;i++){const a=i/8*TAU+.2,c=cos(a),s=sin(a),P=t=>{const r=.04+.38*t;return[c*r,-.03-.1*sin(t*PI)+.06*t*t,s*r]};D.push(...tube(P,.009,brass,{w:2.4,nv:20}));const e=P(1);D.push(...lathe([e[0],e[1],e[2]],[[0,0],[.04,.012],[.042,.018],[.013,.02],[.013,.09],[0,.09]],(u,v)=>v>.55?white:brass,{nu:10,w:2.4}),...lathe([e[0],e[1]+.095,e[2]],[[0,0],[.012,.014],[.008,.035],[0,.055]],glow('#ffe2a0'),{nu:8,w:9}));

@@ -123,7 +123,9 @@ function soil(P){const L=[],br=H('#5a3a2a'),dk=H('#33211a'),sc=(u,v,p)=>{const q
 
 // ---- 姿。r は、まっすぐ立ったときの体の場所(m)。al は腕の付け根0から手首1まで
 const skin=H('#d8a988'),hairC='#5d4432',lin=(d,w)=>sm(w,w*.4,abs(d));
-const flesh=(r,g)=>{const c=to(skin,H(hairC).map(v=>v*.8),sm(.42,.6,g.scalp));return[...c,255*(1-sm(.42,.6,g.scalp))]};
+const flesh=(r,g)=>{const c=to(skin,H(hairC).map(v=>v*.8),sm(.42,.6,g.scalp));// 口ひげとあごひげ
+  const h=g.H.hc,ax=abs(r[0]),y=r[1]-h[1],top=-.034-.012*sm(.0,.02,ax)+.040*sm(.034,.072,ax),bd=r[2]>h[2]-.03&&r[1]>g.H.k.neck+.02?sm(top+.007,top-.007,y+.004*sin(r[0]*700)*sin(r[1]*620)):0,lip=Math.hypot(r[0]/.019,(y+.061)/.0055)<1;
+  const q=lip?to(c,H('#a8645a'),.75):to(c,tint(H('#4a3222'),.85+.35*abs(sin(r[0]*520+sin(r[1]*300)*2))),.93*bd);return[...q,255*(1-sm(.42,.6,g.scalp))*(1-bd)]};
 const weave=(c,p,k=.05)=>tint(c,1+1.6*k*noise(p[0]*9,p[1]*9,p[2]*9));
 const jean=(c,st)=>(r,g)=>{const x=abs(r[0]),k=g.H.k,out=lin(r[2]-.02,.006)*(x>.10?1:0),fly=r[2]>0&&r[1]>k.crotch+.02&&abs(r[0]-.018)<.0035,pk=r[2]>0&&abs((r[1]-1.0)+(x-.10)*1.0)<.005&&x>.06&&r[1]>.93;let q=weave(to(c,tint(c,1.55),.55*sm(.13,.0,abs(x-.10))*sm(.62,.75,r[1])*(r[2]>0)*sm(.95,.8,r[1])),r,.09);if(r[1]>1.012)q=r[1]>1.018&&r[1]<1.022?st:H('#4a2f20');return fly||pk||out>.5?st:q};
 const boot=c=>(r,g)=>r[1]<.018?H('#17120f'):r[2]>.045&&r[1]>.05&&abs(r[1]*60%1-.5)<.18&&abs(abs(r[0])-.11)<.028?tint(c,1.9):c;

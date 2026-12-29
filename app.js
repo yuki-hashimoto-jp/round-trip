@@ -26,6 +26,8 @@ function place(d){
   const f=ss(1-Math.abs(d)),s=Math.tanh(d*1.7);
   return{x:d*(narrow?.27:.37)+s*(narrow?.3:.44),y:-d*(narrow?.4:d>0?.125:.18)-s*(narrow?.2:.06)+.05*Math.sin(d*1.1)+(narrow?.12:.16),z:f*.5-d*.13,ry:mix(clamp(.9-d*.06,.55,1.1),.22,f),rz:mix(-.09,-.03,f),dark:clamp(Math.abs(d)*.075,0,.7)};
 }
+/* 始まりの「しまった棚」での位置。どのジャケットも、見ている人に対して同じだけ背を向ける */
+function shut(d){const x=d*(narrow?.25:.3);return{x,y:-d*(narrow?.33:.125)+(narrow?.12:.1),z:-Math.abs(d)*.02,ry:1.33-Math.atan(x*J/P),rz:-.07,dark:clamp(Math.abs(d)*.05,0,.4)}}
 function size(){
   vw=innerWidth;vh=innerHeight;narrow=vw<760;
   J=Math.min(vh*(narrow?.33:.44),vw*(narrow?.58:.3));P=vh/(2*Math.tan(Math.PI/12));
@@ -105,14 +107,21 @@ async function glView(){
     const b=Math.round(p),K=op.k,go=win(u,0,.1),pz=win(u,.07,.3),fly=clamp((u-.21)/.27,0,1)**1.5,fit=win(u,.27,.38),out=win(u,.32,.5),seat=win(u,.69,.77),solid=win(u,.36,.56),rise=win(u,.55,.71),slide=narrow?rise:win(u,.49,.65),back=win(u,.48,.64),set=win(u,.58,.77),down=win(u,.76,.835),on=win(u,.825,.87),lift=win(u,.83,.865)*(1-win(u,.95,.997)),sw=win(u,.86,.955);
     sc.environmentRotation.set(0,p*.42+px*.5+u*1.4,0);
     disc.visible=pl.visible=peel.visible=false;if(PL){PL.jk.visible=PL.stand.visible=false;PL.turn(LIGHT+px*.25)}let more=false;
-    cs.forEach((m,j)=>{const i=b+mod(j-b+H,2*H+1)-H,d=i-p,c=place(d),a=alb(i),{face,side,fl,sk}=m.u,me=i===b;
+    /* 順番待ちの列。絵が遅れている1枚は少しだけ待ち、来なければ後から入れる */
+    while(queue.length&&born>=turn){const a=alb(queue[0]);if(!a.ok&&patience>0){patience-=dt;break}if(a.ok)a.r=0;queue.shift();turn=Math.max(turn,born-.03)+GAP}
+    /* 出そろった瞬間に、まん中が前を向く。待たずに触られたら、すぐ開く */
+    if(START==='shelf'&&faceAt==null&&born>0){if(O||p!==t||rm.matches||at0>=0)queue=[];if(!queue.length){faceAt=O||p!==t||rm.matches||at0>=0?born:born+HOLD;setTimeout(()=>document.body.classList.add('live'),Math.max(0,faceAt-born)*1000)}}
+    if(START==='shelf'&&(faceAt==null||born<faceAt+FACE+.4)&&!rm.matches)more=true;
+    cs.forEach((m,j)=>{const i=b+mod(j-b+H,2*H+1)-H,d=i-p,a=alb(i),c=pose(d,a),{face,side,fl,sk}=m.u,me=i===b;
       let s=1,dk=c.dark;
       if(u>0&&!me){c.x+=Math.sign(d)*go*(vw/J*.75+.8);dk=mix(dk,1,go)}
       if(u>0&&me){const wide=narrow?.8:.86,sx=mix(K*1.12,K*wide,fit),ox=mix(narrow?op.x:-.165*vw/J,narrow?-.24*vw/J:-.355*vw/J,fit);c.x=mix(c.x,ox,go);c.y=mix(c.y,op.y,go);c.z=mix(c.z,.25,go);c.ry=mix(mix(c.ry,-.1,go),-.3,fit);c.rz=mix(c.rz,0,go);s=mix(1,sx,go);dk*=1-go;const sl=(si**3-so*so)*dir;if(narrow)c.x+=sl*(vw/J*.5+K*1.2);else c.y-=sl*(vh/J*.5+K*1.3)}
-      /* 始まり: 手前から順に、暗がりからゆっくり現れる */
+      /* 始まり: 'ease'は手前から順に暗がりから現れる。'shelf'はしまった棚が左から次々に並ぶ */
+      if(START==='shelf'&&!rm.matches){if(a.r==null&&a.ok&&!queue.includes(i)){a.r=a.seen?0:1}if(a.r==null||a.r<1)more=true}else
       if(a.r==null&&a.ok){if(rm.matches||born>2.6||born>=.14*Math.abs(i-t0))a.r=rm.matches||born>2.6&&a.early?1:0;else more=true}
-      if(a.r<1){a.r=Math.min(1,a.r+dt/1.1);more=true}
-      if(!me||u<=0){const q=a.r==null?0:a.r*a.r*(3-2*a.r);dk=mix(1,dk,q);c.z-=(1-q)*.22}
+      if(a.r<1){a.r=Math.min(1,a.r+dt/(START==='shelf'?TAP:1.1));more=true}
+      if(START==='shelf'){if((!me||u<=0)&&a.r!==1)dk=mix(1,dk,ss(a.r||0))}
+      else if(!me||u<=0){const q=a.r==null?0:a.r*a.r*(3-2*a.r);dk=mix(1,dk,q);c.z-=(1-q)*.22}
       m.i=i;m.visible=dk<.995;m.position.set(c.x,c.y,c.z);m.rotation.set(0,c.ry,c.rz);m.scale.setScalar(s);if(!m.visible)return;
       if(me&&u>.36){ /* 台へ: 少し上まで運んでから、溝に下ろす */
         const sd=PL.stand,S=K*op.js,Y=narrow?1.04:1.02;sd.visible=true;sd.scale.setScalar(K);sd.rotation.set(-.86,0,0);sd.rotateZ(.1);va.set(-.22,Y,-.186).applyQuaternion(sd.quaternion).multiplyScalar(K);
@@ -123,7 +132,7 @@ async function glView(){
       const map=me&&u&&big.get(a)||art(a);if(face.map!==map){const first=!face.map;face.map=map;if(first)face.needsUpdate=true}
       if(me&&u>.36){m.visible=false;PL.jk.visible=true;PL.jk.position.copy(m.position);PL.jk.quaternion.copy(m.quaternion);PL.jk.scale.setScalar(s);PL.cover(map,solid)}
       const l=1-dk,e=me?1-go:1;face.color.setScalar(l);face.envMapIntensity=.2*l*(.2+.8*e);face.clearcoat=.3*l*e;face.specularIntensity=.15+.85*e;side.color.set(a.c).lerp(C(0xffffff),.1).multiplyScalar(l*.6);side.envMapIntensity=.3*l;
-      fl.material.envMapIntensity=.4*l;fl.visible=!(me&&pz>0);sk.material.color.setScalar(l);const k=me?1-win(pz,.62,.8):1;sk.visible=k>0;sk.scale.setScalar(Math.max(k,.001));
+      fl.material.envMapIntensity=.4*l*(a.r<1?l*l:1);fl.visible=!(me&&pz>0);sk.material.color.setScalar(l);const k=me?1-win(pz,.62,.8):1;sk.visible=k>0;sk.scale.setScalar(Math.max(k,.001));
       if(!me||u<=0)return;
       /* はがれきったら、引いた勢いのまま画面の左端の外まで流れていく */
       if(pz>0&&fly<1){curl(pz*.82);peel.visible=true;peel.position.set(0,0,.02).multiplyScalar(s).applyQuaternion(m.quaternion).add(m.position);peel.position.x-=fly*(vw/J*.5+m.position.x+K*.95);peel.position.y+=Math.sin(fly*2.6)*K*.34;peel.position.z+=fly*.3;peel.quaternion.copy(m.quaternion);peel.rotateZ(-fly*.75);peel.rotateY(fly*.45);peel.scale.setScalar(s);peel.material.envMapIntensity=.95}
@@ -136,7 +145,7 @@ async function glView(){
       const yaw=mix(.025,-.415,sw)-Math.min(.38,Math.max(0,spin-2)*.0011)*sw;PL.pose(spin,Math.max(lift,up1*sw),mix(yaw,.025,rest),on)});
     if(gw0>.05&&gr&&u>.99)disc.visible=false;
     /* 地球儀 */
-    const fade=rm.matches?1:win(born,.5,2.4),ga=(1-go)*fade;if(fade<1)more=true;
+    const fade=rm.matches?1:(START==='shelf'?faceAt==null?0:win(born,faceAt+.25,faceAt+1.9):win(born,.5,2.4)),ga=(1-go)*fade;if(fade<1)more=true;
     gw.visible=ga>.01;gb.opacity=ga;gb.depthWrite=ga>.5;dots.opacity=ga*.9;ln.opacity=ga*.5;pt.opacity=ga;
     const pin=$('pin');
     if(gw.visible){const i=Math.floor(p),f=ss(p-i),m=mod(i,N),m2=(m+1)%N,la=mix(A[m].at[0],A[m2].at[0],f),lo=mix(LON[m],LON[m2]+(m2?0:TURN),f),Y=narrow?.16:.62,X=narrow?.62:.34;
@@ -186,7 +195,11 @@ function close(){if(door)return leaveDoor();if(!O)return;O=0;sound.lift();if(u>.
 function ui(){for(const i of['info','back','nv'])$(i).classList.toggle('gone',!O||!!door);for(const i of['cap','tape'])$(i).classList.toggle('gone',!!O);$('pin').classList.toggle('gone',!!O);$('pin').classList.toggle('l',narrow);document.querySelector('.name').classList.toggle('gone',!!O&&!door)}
 
 /* 動いている間だけ描く */
-let born=0,t0=0,gw0=0,gs0=0,door=null; // gw0: 盤が歌手ページ側へ移った割合
+const TAP=.32,GAP=.07,HOLD=.3,FACE=1.35; // 秒: 1枚が現れる / 次の1枚まで / 出そろってからの間 / 前を向く
+/* 始まりの位置。しまった棚から、いつもの並びへ。まん中が先に動き、離れるほどわずかに遅れる */
+function pose(d,a){const c=place(d);if(START!=='shelf'||rm.matches)return c;const k=faceAt==null?0:clamp((born-faceAt-Math.min(5,Math.abs(d))*.035)/FACE,0,1);if(k===1)return c;
+  const e=1-(1-ss(k**.8))**2.2,o=shut(d),q=(1-(a.r??0))**3;o.x+=q*.1;o.y-=q*.05;for(const n in c)c[n]=mix(o[n],c[n],e);return c}
+let queue=[],turn=0,patience=.8,faceAt=null,born=0,t0=0,gw0=0,gs0=0,door=null; // gw0: 盤が歌手ページ側へ移った割合
 function wake(){if(door?.away)return;if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
 function tick(now){raf=0;const dt=clamp((now-last)/1000,0,.05);last=now;
   if(!O)si=so=0;
@@ -248,22 +261,26 @@ function leaveDoor(fromHist){const d=door;if(!d||d.out)return;d.out=1;if(O&&!mut
   try{if(!fromHist&&d.push)history.back();else if(!fromHist)history.replaceState(null,'',location.pathname+location.search)}catch{}
   dr.classList.remove('show','late');
   if(d.go||d.f&&DOOR==='grain'&&!rm.matches&&gw0>0){d.go=-1;wake()}else setTimeout(leftDoor,rm.matches?0:450)}
-function leftDoor(){const d=door;if(!d)return;d.f.remove();dr.className='';door=null;gw0=0;dropped=mute;ui();setTimeout(()=>{if(!door)(O?$('who'):$('open'))?.focus({preventScroll:true})},rm.matches?0:450);wake()}
+function leftDoor(){const d=door;if(!d)return;d.f.remove();dr.className='';try{if(location.hash==='#'+DOORS[d.a.k].slug)history.replaceState(null,'',location.pathname+location.search)}catch{} // 戻る処理が届かなかったときの備え
+  door=null;gw0=0;dropped=mute;ui();setTimeout(()=>{if(!door)(O?$('who'):$('open'))?.focus({preventScroll:true})},rm.matches?0:450);wake()}
 $('leave').onclick=()=>leaveDoor();
 addEventListener('message',e=>{if(!door||e.source!==door.f.contentWindow)return;if(e.data?.rt==='ready')showDoor();else if(e.data?.rt==='back')leaveDoor()});
 addEventListener('popstate',()=>{const a=A.find(a=>DOORS[a.k]?.slug===location.hash.slice(1));if(!a)leaveDoor(true);else if(!door&&live)enterDoor(a,true)});
 
 /* ---------- 読み込み: 最初に見える絵から順に。待つのは3Dと手前の1枚だけ ---------- */
 const L=$('load'),at0=A.findIndex(a=>DOORS[a.k]?.slug===location.hash.slice(1)),first=at0>=0?at0:A.findIndex(a=>a.k==='lux'),spinning=START==='spin'&&!rm.matches&&at0<0;t=p=t0=first;size();
-const near=A.map((a,i)=>[Math.abs(mod(i-first+N/2,N)-N/2),a]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+/* 画面に見える並びを、左上から順に */
+function row(){const D=P/J,o=[];for(let d=-7;d<=7;d++){const c=shut(d),k=J*D/(D-c.z);if(Math.abs(c.x*k)<vw/2+k*.45&&Math.abs(c.y*k)<vh/2+k*.45)o.push(d)}return o}
+if(START==='shelf'&&!rm.matches&&at0<0){queue=row().map(d=>first+d);for(const i of queue)alb(i).seen=true}
+const lead=queue.map(alb),near=lead.concat(A.map((a,i)=>[Math.abs(mod(i-first+N/2,N)-N/2),a]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]).filter(a=>!lead.includes(a)));
 const pull=(a,hi)=>{a.im=new Image();a.im.fetchPriority=hi?'high':'low';a.im.src=`img/${a.k}-${sz}.jpg`;return a.im.decode().then(()=>{a.ok=true;a.early=born<2.6;V?.got(a)},()=>{a.ok=true})};
-const head=near.slice(0,5).map(a=>pull(a,true));
-const tail=Promise.all(head.slice(0,3)).then(()=>Promise.all(near.slice(5).map(a=>pull(a,false))));
+const head=near.slice(0,lead.length||5).map(a=>pull(a,true));
+const tail=Promise.all(head.slice(0,3)).then(()=>Promise.all(near.slice(head.length).map(a=>pull(a,false))));
 const type=new Promise(r=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;900&display=swap';l.onload=()=>Promise.all([900,500].map(w=>document.fonts.load(w+' 40px "Zen Kaku Gothic New"','あ1A'))).then(r,r);l.onerror=r;document.head.append(l)});
 try{const[v]=await Promise.all([glView(),head[0]]);V=v}catch(e){console.warn('3D unavailable',e);fallback()}
 const idle=()=>new Promise(r=>(window.requestIdleCallback||(f=>setTimeout(f,60)))(()=>r(),{timeout:400}));
 if(spinning){await Promise.all([tail,Promise.race([type,new Promise(r=>setTimeout(r,2500))])]);await V?.prepare(async()=>{});p=t-2.2;born=9;for(const a of A)a.r=1}
-window.__o=()=>({...(V?.ready&&born?V.outline():{}),ready:!!(V?.ready),s:sound.state,born});size();L.remove();live=true;ui();if(!door)wake();
+window.__o=()=>({...(V?.ready&&born?V.outline():{}),ready:!!(V?.ready),s:sound.state,born});size();L.remove();live=true;if(START!=='shelf'||!V)document.body.classList.add('live');ui();if(!door)wake();
 type.then(()=>V?.retype());
 /* 始まりの動きが終わり、絵もそろってから、残りの準備 */
 if(at0>=0)enterDoor(A[at0],true);

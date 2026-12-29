@@ -19,8 +19,8 @@ export const set=(L,o)=>L.map(q=>({...q,...o}));
 // 面のない粒だけの物(光のすじ、ちり)。n は全体に対する割合
 export const cloud=(share,f,col,kind,size=1,sway=0)=>({share,f,col,kind,size,sway});
 
-function scene(n,list,seed,fig,at){
-  const o=make(n),R=rnd(seed),AV=figure(fig,n,R,at),M={p:[],n:[],c:[],k:[],w:[],i:[]},T=[],A=[0],out=[];
+function scene(n,list,seed,fig,at,dye){
+  const o=make(n),R=rnd(seed),AV=figure(fig,n,R,at,dye),M={p:[],n:[],c:[],k:[],w:[],i:[]},T=[],A=[0],out=[];
   const val=(v,...a)=>typeof v==='function'?v(...a):v;
   for(const q of list.filter(q=>!q.share)){
     const b=M.p.length/3,U=q.nu,V=q.nv,g=[],nn=[];
@@ -36,10 +36,10 @@ function scene(n,list,seed,fig,at){
     const u=(i+a)/U,v=(j+b)/V,at=j*(U+1)+i,w=[(1-a)*(1-b),a*(1-b),(1-a)*b,a*b],N=[0,1,2].map(c=>nn[at][c]*w[0]+nn[at+1][c]*w[1]+nn[at+U+1][c]*w[2]+nn[at+U+2][c]*w[3]),p=[0,1,2].map(c=>{const s=h?g[at+1][c]*(1-b)+g[at+U+1][c]*(1-a)+g[at+U+2][c]*(a+b-1):g[at][c]*(1-a-b)+g[at+1][c]*a+g[at+U+1][c]*b;return s});
     out.push([p,unit(N),tint(val(q.col,u,v,p),.93+.14*R()),q.kind,q.size,val(q.sway,u,v)])}
   // 姿: 体の粒は先頭に置く。残りは小物とまぜて、高さの順に並べる
-  AV.out.slice(0,AV.nb).forEach((z,i)=>put(o,AV.nb+i,...z));out.push(...AV.out.slice(AV.nb));
+  AV.out.slice(0,AV.nb).forEach((z,i)=>put(o,i,...z));out.push(...AV.out.slice(AV.nb));
   for(const q of AV.M){const b=M.p.length/3,m=q.p.length/3;for(let i=0;i<m;i++){const e=q.k===0?.0012:0;for(let k=0;k<3;k++){M.p.push(q.p[i*3+k]-q.n[i*3+k]*e);M.n.push(q.n[i*3+k])}const lm=q.c[i*4]>252&&q.c[i*4+1]>252&&q.c[i*4+2]>252?1:.78;for(let k=0;k<4;k++)M.c.push(q.c[i*4+k]*(k<3?lm:1));M.k.push(q.k);M.w.push(q.w?q.w[i]/255:0)}for(const t of q.T)M.i.push(b+t)}
   // 高さの順に並べる(盤の外側の溝が、下の物になる)
-  out.map(z=>[z[0][1]+R()*.25,z]).sort((a,b)=>a[0]-b[0]).forEach(([,z],i)=>put(o,i,...z));
+  out.map(z=>[z[0][1]+R()*.25,z]).sort((a,b)=>a[0]-b[0]).forEach(([,z],i)=>put(o,AV.nb+i,...z));
   return{pts:o,mesh:{halo:[0,1.4,0],p:new Float32Array(M.p),n:new Int8Array(M.n.map(v=>v*127)),c:new Uint8Array(M.c),k:new Uint8Array(M.k),w:new Uint8Array(M.w.map(v=>clamp(v)*255)),i:new Uint32Array(M.i)}};
 }
-export function build(n,singer,give){give({pts:shuffleDisc(disc(n,singer.label,singer.vinyl),Math.round(n*NB))});singer.looks.forEach((l,k)=>give(scene(n,l(),k+5,k,singer.at[k])))}
+export function build(n,singer,give){give({pts:shuffleDisc(disc(n,singer.label,singer.vinyl),Math.round(n*NB))});singer.looks.forEach((l,k)=>give(scene(n,l(),k+5,k,singer.at[k],singer.dye?.[k])))}

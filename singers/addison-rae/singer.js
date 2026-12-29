@@ -1,4 +1,5 @@
 // Addison Raeだけの部分: 小物、色、場面。色のない2024年から、足もとから色が満ちて2025年になる
+import {headOf} from './avatar.js';
 import {hex,tint,mix,sm,rnd,TAU} from '../parts.js';
 import {face,ball,box,tube,rod,lathe,move,set,cloud,SWAY,FLOAT,DUST} from './stage.js';
 const {sin,cos,abs,sqrt,PI}=Math,H=hex,to=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k));
@@ -87,8 +88,12 @@ function plume(){const L=[],R=rnd(12);
   L.push(dust(.03,H('#ffe6a8')));return L}
 
 const DISC={n:'Record',phone:1.42,c:'#b06a2c',cam:[[1,3.95,1.45,0]],key:1,amb:.22,sp:1.1,rim:'#ffc684',fl:0};
-export const singer={
-  name:'Addison Rae',label:'#1f9ad6',vinyl:'#ef9a4a',words:[],looks:[()=>move(room(),[-.40,0,-.42]),lace,()=>move(car(),[.42,0,-.25]),()=>move(plume(),[0,0,-.55])],at:[[.36,0,.2],[0,0,.3],[-.5,0,.75],[.06,0,.32]],from:[0,0,0],
+// 白いヘッドホン。帯は頭の上を通り、耳のところに丸い当て物
+function phones(){const h=headOf(0,[.36,0,.2]),L=[],W=H('#f4f2f4'),P=H('#ff5fb0');
+  L.push(...tube(t=>{const a=(t*2-1)*1.62;return h.on(Math.sin(a)*.108,-.012+Math.cos(a)*.128,-.004)},.0085,W,{nv:34,nu:8,w:5}));
+  for(const s of[-1,1])for(const[x0,r,c]of[[.092,.036,H('#d9d5dc')],[.108,.040,W],[.122,.031,P]])L.push(face((u,v)=>{const a=u*TAU,q=v*PI/2;return h.on(s*(x0+.014*Math.cos(q)),-.014+Math.cos(a)*r*Math.sin(q),-.004+Math.sin(a)*r*Math.sin(q))},c,{nu:22,nv:7,w:5}));return L}
+export const singer={dye:[[255,74,160]],
+  name:'Addison Rae',label:'#1f9ad6',vinyl:'#ef9a4a',words:[],looks:[()=>[...move(room(),[-.40,0,-.42]),...phones()],lace,()=>move(car(),[.42,0,-.25]),()=>move(plume(),[0,0,-.55])],at:[[.36,0,.2],[0,0,.3],[-.5,0,.75],[.06,0,.32]],from:[0,0,0],
   // fx = 次の場面への移り方。0 盤が立ち上がってほどける, 1 4つのカウントで踊る, 2 車で走り出す, 3 足もとから色が満ちる, 4 羽根のように舞い落ちる
   scenes:[{...DISC,fx:0},
    {n:'About',fx:1,phone:1.36,c:'#9a4a68',cam:[[1.14,4.5,1.35,.12]],key:.98,amb:.3,sp:.25,rim:'#ffc2d2'},

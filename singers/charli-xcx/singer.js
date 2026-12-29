@@ -92,9 +92,9 @@ vec3 curtain(vec2 q,vec4 cu,float m,out vec3 n,out vec3 c,out float d){
   { // 概要: 倉庫のレイヴ。左右のスピーカーと、光の線。姿は2013年の舞台から
     hairC:hex('#2a1c17'),hair:{hair:{w:3.2,curl:.017,freq:1.25}},cloth:{skirt:{w:1.5,sway:(u,v)=>v*.12,col:(u,v)=>{const a=(u*24)%1,b=(v*3)%1,q=(abs(a-.5)<.16?1:0)+(abs(b-.5)<.16?1:0);return abs(a-.05)<.03||abs(b-.05)<.04?hex('#f1f0ec'):[hex('#26262c'),hex('#7d7e88'),hex('#dcdbd8')][q]}}},
     body:(r,f)=>{const[x,y,z]=r;if(f.head>.35||y>1.40||f.hand>.45)return{c:skin};const w=.004*crease(x,y,z);if(f.arm>.4||y>.93){const col=y>1.365&&f.arm<.4;return{c:abs(x)<.007&&z>0&&f.arm<.4?tint(shirt,.7):col?tint(shirt,1.08):shirt,cloth:1,lift:(f.arm>.4?.015:.008+.010*sm(1.25,.98,y))+w}}return{c:boot(y,.17)?black:hex('#25242b'),cloth:1,lift:y<.17?.010:.002}},
-    props:s=>[...mic(s),[3.4,cab,(u,v,p)=>p.e<.012?hex('#8b8d9b'):dark,20,1.35],[2.3,cone,coneC,23,1.2],[1.0,laser,lime,34,.42],[.7,flat(1.15,0),(u,v)=>v>.95?lime:hex('#3c3e45'),35,.85],[.05,dust(1.05),lime,7]]},
+    props:s=>[...shades(s),...mic(s),[3.4,cab,(u,v,p)=>p.e<.012?hex('#8b8d9b'):dark,20,1.35],[2.3,cone,coneC,23,1.2],[1.0,laser,lime,34,.42],[.7,flat(1.15,0),(u,v)=>v>.95?lime:hex('#3c3e45'),35,.85],[.05,dust(1.05),lime,7]]},
   { // 2017: ホログラムの色が流れる布。姿は2018年夏の舞台から
-    hairC:hex('#2d1f19'),hair:{hair:{w:2.6,curl:.011,freq:1.3,tip:hex('#c89a5c'),t0:.45,t1:.95},bang:{w:.6,size:.42}},cloth:{},
+    hairC:hex('#2d1f19'),hair:{hair:{w:2.6,curl:.011,freq:1.3,tip:hex('#ff5aa6'),t0:.30,t1:.72},bang:{w:.6,size:.42}},cloth:{},
     body:(r,f,p,n)=>{const[x,y,z]=r;if(f.head>.35||y>1.425||f.hand>.45||(y>1.035&&y<1.075&&f.arm<.4))return{c:skin};if(y<.098)return{c:y<.026?hex('#3a3948'):y>.09?hex('#b9b7c8'):white,cloth:1,lift:.013};
       const c=crease(x,y,z),cuff=y<.13||abs(y-1.005)<.03||(f.arm>.4&&f.hand>.12)||abs(y-1.09)<.014&&f.arm<.4,l=cuff?.012:f.arm>.4?.030:y>1.05?.026:.012+.028*sm(.13,.30,y)*sm(.92,.62,y);return{c:tint(holoC(n[0]*.5+n[1]*.55+p[1]*.35+c*.10),cuff?.8:.92+.14*c),cloth:1,lift:l+(cuff?0:.009*c)}},
     props:s=>[...mic(s),[3.4,veil,(u,v,p)=>p.e<.012?[255,255,255]:[235,235,235],32,.72],[.3,flat(.95,0),hex('#4b3f70'),35,.8],[.06,dust(1.05),hex('#c9b2ff'),7]]},
