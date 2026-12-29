@@ -87,7 +87,7 @@ const ICON={play:'<path d="M7 4.6v14.8a.8.8 0 0 0 1.2.7l12-7.4a.8.8 0 0 0 0-1.4l
 export function mountSound(box,sound){
   box.classList.add('snd');
   box.innerHTML=`<div class="snd-r"><button type="button" class="snd-b"></button><div><p class="snd-t"></p><i class="snd-p" aria-hidden="true"><i></i></i></div></div>
-<div class="snd-a"><a target="_blank" rel="noopener"><img alt="Listen on Apple Music" width="121" height="41"></a><small>provided courtesy of iTunes</small></div>`;
+<div class="snd-a"><a target="_blank" rel="noopener"><img alt="Listen on Apple Music" width="101" height="25"></a><small>provided courtesy of iTunes</small></div>`;
   const q=s=>box.querySelector(s),title=q('.snd-t'),btn=q('.snd-b'),bar=q('.snd-p i'),link=q('.snd-a a'),img=q('img');
   img.onerror=()=>{img.replaceWith('Apple Musicで聴く')};
   img.src=BADGE;
@@ -95,10 +95,10 @@ export function mountSound(box,sound){
   let raf=0;const step=()=>{bar.style.transform=`scaleX(${sound.state==='ended'?1:Math.min(1,sound.time/sound.duration)})`;raf=sound.state==='playing'?requestAnimationFrame(step):0};
   return()=>{ // onState のたびに呼ぶ
     const tr=sound.track;box.hidden=!tr;if(!tr)return;
-    title.textContent=`${tr.t}（30秒の試聴）`;link.href=tr.url;
+    title.textContent=tr.t;link.href=tr.url;
     const on=sound.state==='playing'||sound.state==='loading';btn.innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[on?'pause':'play']}</svg>`;btn.setAttribute('aria-label',on?'一時停止':'再生');btn.disabled=sound.state==='ready'||sound.state==='loading';
     cancelAnimationFrame(raf);step();
   };
 }
-// Appleの公式バッジ（toolbox.marketingtools.apple.com の en-us.svg をそのまま）。色や形は変えない
-export const BADGE='img/apple-music-badge.svg';
+// Appleの公式ロゴ（toolbox.marketingtools.apple.com の mono-white-v2 をそのまま）。高さ25pxが決まりの下限。色や形は変えない
+export const BADGE='img/apple-music-lockup.svg';
