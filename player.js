@@ -7,7 +7,8 @@ const W=1.52,HG=1.16,PI=Math.PI;
 /* 盤の色。b=光を通さない色、s=煙のような模様の色、t=透け具合 */
 export const PRESS={
   virgin:['#9fc6da','#e6f3f8',.8],'dear-wormwood':['#2c4a22','#0c160a',.5],addison:['#c8571a','#f09a4a',.6],'confessions-2':['#4a1b78','#1a0830',.55],
-  sos:['#0f3a6e','#5f9bc8',.5],'wasteland-baby':['#0f4a45','#04201e',.5],brat:['#7fc400','#8ace00',.35],lux:['#dcd8cd','#f6f3ea',.2],ruby:['#8a0a12','#2c0206',.5],poppstar:['#b98412','#e6b944',.5],blurryface:['#7c120c','#1a0403',.5]};
+  sos:['#0f3a6e','#5f9bc8',.5],'wasteland-baby':['#0f4a45','#04201e',.5],brat:['#7fc400','#8ace00',.35],lux:['#dcd8cd','#f6f3ea',.2],ruby:['#8a0a12','#2c0206',.5],poppstar:['#b98412','#e6b944',.5],blurryface:['#7c120c','#1a0403',.5],
+  'new-dna':['#3fa586','#bdeedd',.7],'oil-of-every-pearls-un-insides':['#6b4a86','#d8c3e6',.6],'espoir-vol-1':['#8c1220','#1c0a3a',.5],'ski-aggu-musik':['#d9c81e','#f4ec7a',.4],'polska-jumpstyle':['#c8203a','#f3efe9',.35]};
 
 export function makePlayer(T,r,tex,cv){
   const sc=new T.Scene(),pl=new T.Group(),disc=new T.Group(),rot=new T.Group(),plat=new T.Group(),arm=new T.Group();sc.add(pl,disc);disc.add(rot);

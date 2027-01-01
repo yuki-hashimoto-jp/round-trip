@@ -71,7 +71,7 @@ async function glView(){
   /* 光を足すだけの膜。canvasの何もない所でも消えないよう、明るさのぶんだけ不透明度も書く */
   const film=()=>{const m=new T.MeshStandardMaterial({color:0x8d9096,metalness:1,roughness:.23,normalMap:nt,normalScale:new T.Vector2(.9,.9),transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor,depthWrite:false,side:T.DoubleSide});m.onBeforeCompile=o=>{o.fragmentShader=o.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor=clamp(gl_FragColor,0.,1.);gl_FragColor.a=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));')};return m};
   /* 値札のようなシール */
-  const stick=a=>{const[c,x]=cv(256);x.fillStyle='#f2f1ed';x.beginPath();x.arc(128,128,124,0,7);x.fill();x.fillStyle='#0b0b0d';x.textAlign='center';x.font='900 66px "Zen Kaku Gothic New",sans-serif';x.fillText(a.y,128,150);const s=a.co;x.font=`500 ${s.length>12?26:30}px "Zen Kaku Gothic New",sans-serif`;x.fillText(s,128,88);x.font='500 27px "Zen Kaku Gothic New",sans-serif';x.fillText(a.n+' tracks',128,192);return tex(c)};
+  const stick=a=>{const[c,x]=cv(256);x.fillStyle='#f2f1ed';x.beginPath();x.arc(128,128,124,0,7);x.fill();x.fillStyle='#0b0b0d';x.textAlign='center';x.font='900 66px "Zen Kaku Gothic New",sans-serif';x.fillText(a.y,128,150);const s=a.co;x.font=`500 ${s.length>12?26:30}px "Zen Kaku Gothic New",sans-serif`;x.fillText(s,128,88);x.font='500 27px "Zen Kaku Gothic New",sans-serif';x.fillText(a.n+(a.n>1?' tracks':' track'),128,192);return tex(c)};
   const st=new Map(),seal=a=>{if(!st.has(a))st.set(a,stick(a));return st.get(a)},sg=new T.CircleGeometry(.105,48);
   for(let i=0;i<2*H+1;i++){
     const face=new T.MeshPhysicalMaterial({roughness:.62,clearcoat:.3,clearcoatRoughness:.3}),side=new T.MeshStandardMaterial({roughness:.8});
@@ -185,7 +185,7 @@ function deco(){tp.style.transform=`translateX(${-(mod(p+.5,N)-.5)*U}px)`;const 
 function caption(){const a=alb(Math.round(p));if(a===cur)return;cur=a;$('ct').textContent=a.t;$('ct').style.fontSize=a.t.length>18?'clamp(24px,3.4vw,46px)':'';$('cm').textContent=`${a.a} · ${a.co} · ${a.y}`;$('pin').firstChild.textContent=a.ci}
 /* 開く画面の中身を差し替え、そのタップの中で次の曲を用意する（iPhoneで鳴らすため） */
 function fill(a){dropped=mute;if(!mute)sound.prime(a.k);
-  $('it').textContent=a.t;$('it').style.fontSize=a.t.length>18?'clamp(26px,3.4vw,46px)':'';$('im').replaceChildren(who(a),`\n${a.ci}, ${a.co}\n${a.on} · ${a.n} tracks`);$('ix').textContent=a.x;$('ia').href=AM+a.am;$('iw').href=a.src||W+a.w;$('info').scrollTop=0;
+  $('it').textContent=a.t;$('it').style.fontSize=a.t.length>18?'clamp(26px,3.4vw,46px)':'';$('im').replaceChildren(who(a),`\n${a.ci}, ${a.co}\n${a.on} · ${a.n} track${a.n>1?'s':''}`);$('ix').textContent=a.x;$('ia').href=AM+a.am;$('iw').href=a.src||W+a.w;$('info').scrollTop=0;
   $('bg').firstChild.style.setProperty('--c',a.c);V?.sharp(a)}
 function open(){if(O||door)return;t=Math.round(t);if(!V)p=t;O=1;spin=rest=up1=so=si=0;fill(alb(t));ui();$('it').focus({preventScroll:true});wake()}
 /* 開いたまま隣へ: 盤をしまい、ジャケットを入れ替えて、また開ける */
@@ -260,11 +260,15 @@ function leaveDoor(fromHist){const d=door;if(!d||d.out)return;d.out=1;if(O&&!mut
   d.away=0;clearTimeout(d.late);clearTimeout(d.max);
   try{if(!fromHist&&d.push)history.back();else if(!fromHist)history.replaceState(null,'',location.pathname+location.search)}catch{}
   dr.classList.remove('show','late');
-  if(d.go||d.f&&DOOR==='grain'&&!rm.matches&&gw0>0){d.go=-1;wake()}else setTimeout(leftDoor,rm.matches?0:450)}
-function leftDoor(){const d=door;if(!d)return;d.f.remove();dr.className='';try{if(location.hash==='#'+DOORS[d.a.k].slug)history.replaceState(null,'',location.pathname+location.search)}catch{} // 戻る処理が届かなかったときの備え
+  if(d.go||gw0>0){d.go=-1;wake()}else setTimeout(leftDoor,rm.matches?0:450)}
+function leftDoor(){const d=door;if(!d)return;d.f.remove();d.next?.f.remove();dr.className='';try{if(location.hash==='#'+DOORS[d.a.k].slug)history.replaceState(null,'',location.pathname+location.search)}catch{} // 戻る処理が届かなかったときの備え
   door=null;gw0=0;dropped=mute;ui();setTimeout(()=>{if(!door)(O?$('who'):$('open'))?.focus({preventScroll:true})},rm.matches?0:450);wake()}
+/* 「次の旅先」。今のページの上で次のページを用意し、できたら入れ替える */
+function nextDoor(slug){const d=door,i=A.findIndex(a=>DOORS[a.k]?.slug===slug);if(!d||d.out||d.wait||d.next||i<0)return;const f=document.createElement('iframe');f.title=`${A[i].a}の歌手ページ`;f.src=`singers/${slug}/index.html`;f.style.opacity=0;d.next={f,i,slug};d.f.after(f)}
+function showNext(){const d=door,{f,i,slug}=d.next,o=d.f,n=A.length,k=Math.round(t);d.next=null;d.f=f;d.a=A[i];d.go=gw0=0;f.style.opacity='';f.focus();setTimeout(()=>o.remove(),700);
+  O=1;t=k+i-((k%n)+n)%n;land(1);fill(alb(t));ui();try{history.replaceState(null,'','#'+slug)}catch{}}
 $('leave').onclick=()=>leaveDoor();
-addEventListener('message',e=>{if(!door||e.source!==door.f.contentWindow)return;if(e.data?.rt==='ready')showDoor();else if(e.data?.rt==='back')leaveDoor()});
+addEventListener('message',e=>{if(!door)return;if(door.next&&e.source===door.next.f.contentWindow){if(e.data?.rt==='ready'&&!door.out)showNext();return}if(e.source!==door.f.contentWindow)return;if(e.data?.rt==='ready')showDoor();else if(e.data?.rt==='next')nextDoor(e.data.slug);else if(e.data?.rt==='back')leaveDoor()});
 addEventListener('popstate',()=>{const a=A.find(a=>DOORS[a.k]?.slug===location.hash.slice(1));if(!a)leaveDoor(true);else if(!door&&live)enterDoor(a,true)});
 
 /* ---------- 読み込み: 最初に見える絵から順に。待つのは3Dと手前の1枚だけ ---------- */

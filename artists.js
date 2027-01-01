@@ -17,5 +17,5 @@ const go=h=>{history.pushState(null,'',h);pushed++;sync()},up=h=>{if(pushed>0)hi
 btn.onclick=()=>go('#artists');
 addEventListener('popstate',()=>{pushed=Math.max(0,pushed-1);sync()});
 addEventListener('message',e=>{if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const{rt,slug}=e.data||{};
- if(rt==='ready'){ready=true;f.classList.add('on');f.focus();show()}else if(rt==='at')go('#artists/'+slug);else if(rt==='back')up('#artists');else if(rt==='home')up('')});
+ if(rt==='ready'){ready=true;f.classList.add('on');f.focus();show()}else if(rt==='at')go('#artists/'+slug);else if(rt==='swap')history.replaceState(null,'','#artists/'+slug);else if(rt==='back')up('#artists');else if(rt==='home')up('')});
 if(at())sync();

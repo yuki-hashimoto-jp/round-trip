@@ -184,7 +184,7 @@ sample();let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(sa
 const MORSE=[...'10101000111011101110001010100000000'].map(Number),lampAt=t=>{const x=t/.3,i=Math.floor(x),a=MORSE[i%MORSE.length],b=MORSE[(i+1)%MORSE.length];return mix(a,b,sm(.65,1,x-i))};
 const col=new T.Color(),st=document.documentElement.style,M=new T.Matrix4(),E=new T.Euler();
 function frame(now){
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame);if(window.__rest){last=now;return}
   const raw=now-last,dt=Math.min(.05,raw/1000||.016);last=now;
   // 重い端末では、画の細かさを下げてなめらかさを優先する
   if(at.length===L&&raw<200){slow+=((raw>24?1:0)-slow)*.03;if(slow>.6&&cap>1){cap=cap>1.5?1.5:1;slow=0;fit();sample()}}T0+=dt;
