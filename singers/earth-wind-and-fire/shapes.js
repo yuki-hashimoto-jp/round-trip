@@ -30,7 +30,7 @@ export function crew(list,W){
 
 // 計算ずみの体(people.js)を曲面にする。at=[x,y,z(まっすぐ立った姿勢), 腕, 手, 頭, 足, 手足の先までの割合, 動きやすさ]
 let cache;export function person(H,B,who,k,wt=()=>0){
-  if(!cache){const s=atob(B);cache=new Uint8Array(s.length);for(let i=0;i<s.length;i++)cache[i]=s.charCodeAt(i)}
+  if(!cache)cache=typeof B==='string'?Uint8Array.from(atob(B),c=>c.charCodeAt(0)):B;
   const get=([o,n,t])=>t==='b'?Array.from(cache.subarray(o,o+n),v=>v/255):t==='i'?new Uint16Array(cache.buffer,o,n):Array.from(new Int16Array(cache.buffer,o,n),v=>v/1e4),W=H[who],three=a=>{const r=[];for(let i=0;i<a.length;i+=3)r.push([a[i],a[i+1],a[i+2]]);return r};
   const p=three(get(W.looks[k].pos)),rest=three(get(W.rest)),t=three(get(W.tri)),[a,h,e,f,l]=['arm','hand','head','foot','t'].map(q=>get(W[q])),n=p.map(()=>[0,0,0]);
   for(const[x,y,z]of t){const q=cross(add(p[y],p[x],-1),add(p[z],p[x],-1));for(const i of[x,y,z]){n[i][0]+=q[0];n[i][1]+=q[1];n[i][2]+=q[2]}}

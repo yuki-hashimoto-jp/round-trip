@@ -1,7 +1,7 @@
 // 計算ずみの体、布、髪(data.js)を点と面に変える。singer-rosalia-v6 の figure.js から、顔(目、眉、唇、化粧)を外した版
 import {make,put,unit,cross,add,mix,clamp,sm,rnd,hex,tint,G1,G2,TAU,disc,shuffleDisc} from '../parts.js';
 export function decode(H,B){
-  const s=atob(B),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  const u=typeof B==='string'?Uint8Array.from(atob(B),c=>c.charCodeAt(0)):B;
   const get=([o,n,t])=>{if(t==='b'){const r=new Float32Array(n);for(let i=0;i<n;i++)r[i]=u[o+i]/255;return r}if(t==='i')return new Uint16Array(u.buffer,o,n);const a=new Int16Array(u.buffer,o,n),r=new Float32Array(n);for(let i=0;i<n;i++)r[i]=a[i]/10000;return r};
   return{get,H};
 }
@@ -17,10 +17,12 @@ const lerp3=(a,i,j,k,u,v,s)=>{const w=1-u-v;return s===1?a[i]*w+a[j]*u+a[k]*v:[a
 function round(P,N,i,j,k,u,v,p){const w=1-u-v;let o=[0,0,0];[[i,w],[j,u],[k,v]].forEach(([a,b])=>{const n=[N[a*3],N[a*3+1],N[a*3+2]],d=(p[0]-P[a*3])*n[0]+(p[1]-P[a*3+1])*n[1]+(p[2]-P[a*3+2])*n[2];o=add(o,add(p,n,-d),b)});return add(p,add(o,p,-1),.65)}
 
 
-export function build(n,D,singer,words,give){
-  const{get,H}=D,tri=get(H.tri),nb=Math.round(n*.36),M={};for(const k of['rest','arm','hand','head'])M[k]=get(H[k]);
+// 盤はデータなしで作れるので先に渡す。姿は、データ(data.js)が届いてから作る
+export function build(n,load,singer,words,give){
+  const nb=Math.round(n*.36),wait=load();give({pts:shuffleDisc(disc(n,singer.label,singer.vinyl),nb)});
+  wait.then(D=>{
+  const{get,H}=D,tri=get(H.tri),M={};for(const k of['rest','arm','hand','head'])M[k]=get(H[k]);
   const B0=scatter(M.rest,tri,nb,(a,b,c)=>1+(M.head[a]+M.head[b]+M.head[c])/3*(M.rest[a*3+2]>0?3.2:1.2)+(M.hand[a]+M.hand[b]+M.hand[c])/3*2.2,1);
-  give({pts:shuffleDisc(disc(n,singer.label,singer.vinyl),nb)});
   H.scenes.forEach((s,k)=>{
     const o=make(n),L=singer.looks[k],P=get(s.pos),AO=get(s.ao),N=normals(P,tri),head=s.head,R=rnd(k+5),hc=L.hairC,g={H:s,head,words,R};
     const ms={p:[],n:[],c:[],k:[],w:[],i:[]},push=(p,nn,c,kind,sw)=>{ms.p.push(...p);ms.n.push(...nn);ms.c.push(c[0],c[1],c[2],c[3]??0);ms.k.push(kind);ms.w.push(sw)};
@@ -57,5 +59,6 @@ export function build(n,D,singer,words,give){
     const tot=jobs.reduce((a,j)=>a+j[0],0),left=n-nb;let A=[],done=0,acc=0;for(const[w,f]of jobs){acc+=w;const e=Math.round(left*acc/tot);for(const z of f(e-done))A.push(z);done=e}
     A=A.map(z=>[z[0][1]+R()*.25,z]).sort((a,b)=>a[0]-b[0]);A.forEach(([,z],i)=>put(o,nb+i,...z));
     give({pts:o,mesh:{halo:head.c,p:new Float32Array(ms.p),n:new Int8Array(ms.n.map(v=>v*127)),c:new Uint8Array(ms.c),k:new Uint8Array(ms.k),w:new Uint8Array(ms.w.map(v=>clamp(v)*255)),i:new Uint32Array(ms.i)}});
+  });
   });
 }

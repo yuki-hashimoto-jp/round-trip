@@ -1,7 +1,7 @@
 // 立っている人(顔はまだない)。data.js の粒と面を読み出し、場面の点と面に足す。頭は面の最後(FIG[k].head 番目から)なので、顔ができたらそこだけ差し替えられる
 import {put} from '../parts.js';import {FIG} from './data.js';
 export const MAN=28;
-const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),i16=s=>new Int16Array(raw(s).buffer),i8=s=>new Int8Array(raw(s).buffer),u16=s=>new Uint16Array(raw(s).buffer);
+const raw=s=>typeof s==='string'?Uint8Array.from(atob(s),c=>c.charCodeAt(0)):s.slice(),i16=s=>new Int16Array(raw(s).buffer),i8=s=>new Int8Array(raw(s).buffer),u16=s=>new Uint16Array(raw(s).buffer);
 const chest=y=>Math.exp(-((y-1.27)**2)*60); // 呼吸でふくらむ量
 // o の at 番目から m 個を、時期 k の姿の粒にする。[x,y,z]=立つ場所
 export function stand(o,at,m,k,[x,y,z]){const g=FIG[k],p=i16(g.p),n=i8(g.n),c=raw(g.c),s=raw(g.s),N=s.length,q=Math.sqrt(N/m);

@@ -1,7 +1,7 @@
 // 立っている2人。data.js の粒と面を読み出し、場面の点と面に足す。頭は面の最後(mi の head 番目から)なので、顔ができたらそこだけ差し替えられる
 import {put} from '../parts.js';import {FIG} from './data.js';
 export const MAN=28,WHO=['T','M'],TALL={T:1.03,M:.93}; // T=Tyler, M=Maggie
-const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),i16=s=>new Int16Array(raw(s).buffer),i8=s=>new Int8Array(raw(s).buffer),u16=s=>new Uint16Array(raw(s).buffer);
+const raw=s=>typeof s==='string'?Uint8Array.from(atob(s),c=>c.charCodeAt(0)):s.slice(),i16=s=>new Int16Array(raw(s).buffer),i8=s=>new Int8Array(raw(s).buffer),u16=s=>new Uint16Array(raw(s).buffer);
 // at={x,y,z,r}: 立つ場所と向き
 const frame=(w,{x=0,y=0,z=0,r=0})=>{const c=Math.cos(r),s=Math.sin(r),k=TALL[w];return{p:(a,b,d)=>[(a*c+d*s)*k+x,b*k+y,(d*c-a*s)*k+z],n:(a,b,d)=>[a*c+d*s,b,d*c-a*s]}};
 export const joint=(w,k,n,at)=>frame(w,at).p(...FIG[w][k].J[n]),front=(w,k,at)=>frame(w,at).n(...FIG[w][k].f);

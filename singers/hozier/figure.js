@@ -2,7 +2,7 @@
 import {unit,cross,add,tint,clamp,sm,rnd,hex,G1,G2} from '../parts.js';
 import {face} from './stage.js';
 const sub=(a,b)=>add(a,b,-1),at3=(a,i)=>[a[i*3],a[i*3+1],a[i*3+2]];
-export function decode(H,B){const s=atob(B),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+export function decode(H,B){const u=typeof B==='string'?Uint8Array.from(atob(B),c=>c.charCodeAt(0)):B;
   const get=([o,n,t])=>t==='u'?u.subarray(o,o+n):t==='i'?new Uint16Array(u.buffer,o,n):t==='b'?Float32Array.from(u.subarray(o,o+n),v=>v/255):Float32Array.from(new Int16Array(u.buffer,o,n),v=>v/10000);
   const tri=get(H.tri),rest=get(H.rest),al=get(H.al).map(v=>v*1.3),scalp=get(H.scalp),nt=tri.length/3,A=new Float32Array(nt+1);
   // 点の置き場所を決めるための広さ。頭と手は細かく

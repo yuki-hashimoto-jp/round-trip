@@ -3,7 +3,7 @@ import {put} from '../parts.js';import {FIG} from './data.js';
 export const MAN=33,RIDER=32; // RIDER はバイクと一緒に走ってくる
 // 場面ごとの立つ場所 [右, 上, 手前, 向き]
 export const PLACE=[[.22,.005,.12,0],[.322,.337,.065,0],[-.40,.005,.62,.10],[.88,.005,.32,-.12]];
-const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),i16=s=>new Int16Array(raw(s).buffer),i8=s=>new Int8Array(raw(s).buffer),u16=s=>new Uint16Array(raw(s).buffer);
+const raw=s=>typeof s==='string'?Uint8Array.from(atob(s),c=>c.charCodeAt(0)):s.slice(),i16=s=>new Int16Array(raw(s).buffer),i8=s=>new Int8Array(raw(s).buffer),u16=s=>new Uint16Array(raw(s).buffer);
 const kind=k=>k===1?RIDER:MAN,spin=(k,x,y,z)=>{const a=PLACE[k][3],c=Math.cos(a),s=Math.sin(a);return[x*c+z*s,y,-x*s+z*c]};
 export const at=(k,x,y,z)=>spin(k,x,y,z).map((v,i)=>v+PLACE[k][i]),joint=(k,n)=>at(k,...FIG[k].J[n]);
 // o の from 番目から m 個を、時期 k の姿の粒にする。場面が変わっても同じ番号なので、同じ粒が着替える

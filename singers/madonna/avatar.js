@@ -1,7 +1,7 @@
 // 計算ずみの姿(data.js)を、場面に足せる「かたまり」にする。体、服、髪。頭は M.head の値で分けられる(顔はまだない)
 import {unit,cross,add,mix,clamp,sm,tint,G1,G2} from '../parts.js';
 import {H,B} from './data.js';
-const raw=Uint8Array.from(atob(B),c=>c.charCodeAt(0)),get=([o,n,t])=>t==='b'?Float32Array.from(raw.subarray(o,o+n),v=>v/255):t==='i'?new Uint16Array(raw.buffer,o,n):Float32Array.from(new Int16Array(raw.buffer,o,n),v=>v/10000);
+let raw;const get=([o,n,t])=>(raw||=typeof B==='string'?Uint8Array.from(atob(B),c=>c.charCodeAt(0)):B,t==='b'?Float32Array.from(raw.subarray(o,o+n),v=>v/255):t==='i'?new Uint16Array(raw.buffer,o,n):Float32Array.from(new Int16Array(raw.buffer,o,n),v=>v/10000));
 const dark=(c,a)=>tint(c,.34+.66*a**1.2);
 function normals(p,t){const n=new Float32Array(p.length);for(let i=0;i<t.length;i+=3){const[a,b,c]=[t[i]*3,t[i+1]*3,t[i+2]*3],q=cross([p[b]-p[a],p[b+1]-p[a+1],p[b+2]-p[a+2]],[p[c]-p[a],p[c+1]-p[a+1],p[c+2]-p[a+2]]);for(const k of[a,b,c])for(let j=0;j<3;j++)n[k+j]+=q[j]}for(let i=0;i<n.length;i+=3){const q=unit([n[i],n[i+1],n[i+2]]);n[i]=q[0];n[i+1]=q[1];n[i+2]=q[2]}return n}
 // at(頂点の番号と割合) → [位置,向き,色,種類,大きさ,ゆれ]。面積に応じて点をまき、同じ関数で下地の面も作る

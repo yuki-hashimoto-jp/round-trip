@@ -11,7 +11,9 @@ export const DOORS={
    "worker.js",
    "data.js",
    "singer.js",
-   "figure.js"
+   "figure.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "popstar": {
@@ -26,7 +28,9 @@ export const DOORS={
    "singer.js",
    "stage.js",
    "data.js",
-   "figure.js"
+   "figure.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "confessions-2": {
@@ -40,9 +44,11 @@ export const DOORS={
    "worker.js",
    "singer.js",
    "stage.js",
-   "avatar.js",
    "data.js",
-   "cloth.js"
+   "avatar.js",
+   "cloth.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "renaissance": {
@@ -59,7 +65,9 @@ export const DOORS={
    "horse.js",
    "form.js",
    "stage.js",
-   "figure.js"
+   "figure.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "addison": {
@@ -73,8 +81,10 @@ export const DOORS={
    "worker.js",
    "singer.js",
    "stage.js",
+   "data.js",
    "avatar.js",
-   "data.js"
+   "../pack.js",
+   "data.bin"
   ]
  },
  "brat": {
@@ -88,7 +98,9 @@ export const DOORS={
    "worker.js",
    "data.js",
    "singer.js",
-   "figure.js"
+   "figure.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "how-im-feeling-now": {
@@ -102,7 +114,9 @@ export const DOORS={
    "worker.js",
    "data.js",
    "singer.js",
-   "figure.js"
+   "figure.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "hozier": {
@@ -117,7 +131,9 @@ export const DOORS={
    "data.js",
    "singer.js",
    "stage.js",
-   "figure.js"
+   "figure.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "wasteland-baby": {
@@ -132,7 +148,9 @@ export const DOORS={
    "data.js",
    "singer.js",
    "stage.js",
-   "figure.js"
+   "figure.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "ruby": {
@@ -146,7 +164,9 @@ export const DOORS={
    "worker.js",
    "data.js",
    "singer.js",
-   "figure.js"
+   "figure.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "stick-season": {
@@ -160,8 +180,10 @@ export const DOORS={
    "worker.js",
    "singer.js",
    "stage.js",
+   "data.js",
    "figure.js",
-   "data.js"
+   "../pack.js",
+   "data.bin"
   ]
  },
  "sos": {
@@ -175,8 +197,10 @@ export const DOORS={
    "worker.js",
    "singer.js",
    "stage.js",
+   "data.js",
    "avatar.js",
-   "data.js"
+   "../pack.js",
+   "data.bin"
   ]
  },
  "blurryface": {
@@ -190,7 +214,9 @@ export const DOORS={
    "worker.js",
    "singer.js",
    "people.js",
-   "shapes.js"
+   "shapes.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "virgin": {
@@ -205,7 +231,9 @@ export const DOORS={
    "singer.js",
    "avatar.js",
    "data.js",
-   "stage.js"
+   "stage.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "dear-wormwood": {
@@ -220,7 +248,9 @@ export const DOORS={
    "singer.js",
    "figure.js",
    "data.js",
-   "stage.js"
+   "stage.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "dont-forget-about-me-demos": {
@@ -235,7 +265,9 @@ export const DOORS={
    "singer.js",
    "figure.js",
    "data.js",
-   "stage.js"
+   "stage.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "best-of-ewf-1": {
@@ -251,7 +283,9 @@ export const DOORS={
    "band.js",
    "people.js",
    "shapes.js",
-   "stage.js"
+   "stage.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "sequencias-1": {
@@ -265,9 +299,11 @@ export const DOORS={
    "worker.js",
    "singer.js",
    "stage.js",
-   "figure.js",
    "data.js",
-   "discs.js"
+   "figure.js",
+   "discs.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "kleinkunst": {
@@ -282,7 +318,9 @@ export const DOORS={
    "singer.js",
    "data.js",
    "stage.js",
-   "figure.js"
+   "figure.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "dutch-hardcore": {
@@ -297,7 +335,9 @@ export const DOORS={
    "singer.js",
    "data.js",
    "stage.js",
-   "figure.js"
+   "figure.js",
+   "../pack.js",
+   "data.bin"
   ]
  },
  "dafur-bin-ich-frei": {
@@ -311,8 +351,10 @@ export const DOORS={
    "worker.js",
    "singer.js",
    "stage.js",
+   "data.js",
    "figure.js",
-   "data.js"
+   "../pack.js",
+   "data.bin"
   ]
  },
  "poppstar": {
@@ -327,7 +369,9 @@ export const DOORS={
    "singer.js",
    "stage.js",
    "data.js",
-   "figure.js"
+   "figure.js",
+   "../pack.js",
+   "data.bin"
   ]
  }
 };

@@ -1,7 +1,7 @@
 // 立っている人。data.js(avatar-tools/export.py が書き出す)の粒と下地の面を読み出して、場面に足す。
 // 頭は面の最後(i の head 番目から)。顔ができたら、そこだけ差しかえられる
 import {put} from '../parts.js';import {FIG} from './data.js';
-const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),i16=s=>new Int16Array(raw(s).buffer),i8=s=>new Int8Array(raw(s).buffer),u16=s=>new Uint16Array(raw(s).buffer);
+const raw=s=>typeof s==='string'?Uint8Array.from(atob(s),c=>c.charCodeAt(0)):s.slice(),i16=s=>new Int16Array(raw(s).buffer),i8=s=>new Int8Array(raw(s).buffer),u16=s=>new Uint16Array(raw(s).buffer);
 export const joint=(k,n)=>FIG[k].J[n];
 // o の先頭 m 個を、場面 k の姿の粒にする。at=足もとの位置
 export function stand(o,m,k,at){const g=FIG[k],p=i16(g.p),n=i8(g.n),c=raw(g.c),s=raw(g.s),N=s.length,z=Math.sqrt(N/m);

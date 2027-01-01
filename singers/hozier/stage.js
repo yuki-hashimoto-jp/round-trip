@@ -42,4 +42,5 @@ function scene(n,make0,seed,D,pk,look){
   out.map(z=>[z[0][1]+R()*.25,z]).sort((a,b)=>a[0]-b[0]).forEach(([,z],i)=>put(o,NF+NH+i,...z));
   return{pts:o,mesh:{halo:[0,1.4,0],p:new Float32Array(M.p),n:new Int8Array(M.n.map(v=>v*127)),c:new Uint8Array(M.c),k:new Uint8Array(M.k),w:new Uint8Array(M.w.map(v=>clamp(v)*255)),i:new Uint32Array(M.i)}};
 }
-export function build(n,singer,give,D){give({pts:shuffleDisc(disc(n,singer.label,singer.vinyl),Math.round(n*(BODY+HAIR)))});singer.looks.forEach((l,k)=>give(scene(n,l,k+5,D,k,singer.people[k])))}
+// 盤はデータなしで作れるので先に渡す。姿は、データ(data.js)が届いてから作る
+export function build(n,singer,give,load){const wait=load();give({pts:shuffleDisc(disc(n,singer.label,singer.vinyl),Math.round(n*(BODY+HAIR)))});wait.then(D=>singer.looks.forEach((l,k)=>give(scene(n,l,k+5,D,k,singer.people[k]))))}

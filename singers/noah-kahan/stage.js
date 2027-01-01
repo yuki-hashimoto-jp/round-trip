@@ -1,6 +1,7 @@
 // 姿なしの場面づくり。hozier/page の stage.js に、3つ足したもの: 場面が変わっても同じ粒のままの物(stay)、粒ごとに指定する物(own)、かたまりの形(solid)
 import {make,put,unit,cross,add,tint,clamp,mix,rnd,disc,shuffleDisc,G1,G2,TAU} from '../parts.js';
 import {stand,withBody} from './figure.js';
+import * as DATA from './data.js';
 const {sin,cos,abs,sqrt,PI}=Math,sub=(a,b)=>add(a,b,-1);
 /* 動きの種類(engine.js の act): 12=動かない物, 20=木の葉, 21=地面の葉, 22=降る雪, 23=窓の灯り, 24=灯りを受ける雪, 25=せり上がる紙, 26=木の枝, 27=草 */
 export const STILL=12,LEAF=20,FALLEN=21,FLAKE=22,LAMP=23,SNOW=24,POP=25,BRANCH=26,GRASS=27;
@@ -45,8 +46,9 @@ function skin(list,m,R){
   return{out,mesh:{halo:[0,1.4,0],p:new Float32Array(M.p),n:new Int8Array(M.n.map(v=>v*127)),c:new Uint8Array(M.c),k:new Uint8Array(M.k),w:new Uint8Array(M.w.map(v=>clamp(v)*255)),i:new Uint32Array(M.i)}}}
 
 /* singer.stay = {share, faces, tone(look, 色, 向き)}: 全場面に立っている物。singer.own = {share, at(look, m) => 粒の一覧}: 場面が変わっても同じ番号の粒 */
+// 盤はデータなしで作れるので先に渡す。姿は、データ(data.js)が届いてから作る
 export function build(n,singer,give){
-  give({pts:shuffleDisc(disc(n,singer.label,singer.vinyl),Math.round(n*.36))});
+  const wait=Promise.resolve(DATA.load?.());give({pts:shuffleDisc(disc(n,singer.label,singer.vinyl),Math.round(n*.36))});wait.then(()=>{
   const S=singer.stay(),nS=Math.round(n*S.share),nO=Math.round(n*singer.own.share),nM=Math.round(n*singer.man.share),st=skin(S.faces,nS,rnd(3));
   singer.looks.forEach((l,k)=>{const o=make(n),R=rnd(k+5),L=l();
     st.out.forEach(([p,N,c,...z],i)=>put(o,i,p,N,S.tone(k,c,N),...z));singer.own.at(k,nO).forEach((z,i)=>put(o,nS+i,...z));
@@ -54,4 +56,4 @@ export function build(n,singer,give){
     for(const q of cl){const m=Math.round(n*q.share);left-=m;for(let i=0;i<m;i++){const p=q.f((i*G1)%1,(i*G2)%1,R);free.push([p,p.n||[0,0,1],p.col||val(q.col,i/m,R()),q.kind,q.size,p.sway??val(q.sway,i/m)])}}
     const s=skin(L.filter(q=>!q.share),left,R);for(const z of s.out)free.push(z);
     free.map(z=>[z[0][1]+R()*.25,z]).sort((a,b)=>a[0]-b[0]).forEach(([,z],i)=>put(o,nS+nO+nM+i,...z));
-    give({pts:o,mesh:withBody(s.mesh,k,singer.man.lift[k]),stay:k?null:st.mesh})})}
+    give({pts:o,mesh:withBody(s.mesh,k,singer.man.lift[k]),stay:k?null:st.mesh})})})}

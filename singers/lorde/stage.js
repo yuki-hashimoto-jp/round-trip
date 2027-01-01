@@ -1,5 +1,6 @@
 // 姿なしの場面づくり。小物を「面」で書くと、点(粒)と下地の面の両方にする。figure.js の代わりに使う
 import {make,put,unit,cross,add,tint,clamp,rnd,disc,shuffleDisc,G1,G2,TAU} from '../parts.js';
+import * as DATA from './data.js';
 const {sin,cos,abs,sqrt,PI}=Math,sub=(a,b)=>add(a,b,-1),sg=(v,e)=>Math.sign(v)*abs(v)**e;
 /* 動きの種類(engine.js の pose): 1=ゆれる布や草, 7=のぼるちり, 10=水面, 11=水に浮く物(swayが物ごとの番号), 12=動かない物 */
 export const STILL=12,WAVE=10,FLOAT=11,SWAY=1,DUST=7;
@@ -39,4 +40,5 @@ function scene(n,list,seed){
   out.map(z=>[z[0][1]+R()*.25,z]).sort((a,b)=>a[0]-b[0]).forEach(([,z],i)=>put(o,i,...z));
   return{pts:o,mesh:{halo:[0,1.4,0],p:new Float32Array(M.p),n:new Int8Array(M.n.map(v=>v*127)),c:new Uint8Array(M.c),k:new Uint8Array(M.k),w:new Uint8Array(M.w.map(v=>clamp(v)*255)),i:new Uint32Array(M.i)}};
 }
-export function build(n,singer,give){give({pts:shuffleDisc(disc(n,singer.label,singer.vinyl),Math.round(n*.36))});singer.looks.forEach((l,k)=>give(scene(n,l(),k+5)))}
+// 盤はデータなしで作れるので先に渡す。姿は、データ(data.js)が届いてから作る
+export function build(n,singer,give){const wait=Promise.resolve(DATA.load?.());give({pts:shuffleDisc(disc(n,singer.label,singer.vinyl),Math.round(n*.36))});wait.then(()=>{singer.looks.forEach((l,k)=>give(scene(n,l(),k+5)))})}

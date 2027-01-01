@@ -44,10 +44,10 @@ uniform float px;
 vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 vec4 bead(vec3 p,float s,out float id){vec3 q=p/s,b=floor(q-.5),m=vec3(0.);float d=9.;id=0.;for(int i=0;i<8;i++){vec3 g=b+vec3(i&1,(i>>1)&1,i>>2),h=h33(g+50.),v=q-(g+.5+(h-.5)*.7);float e=dot(v,v);if(e<d){d=e;m=v;id=h.x;}}return vec4(m,sqrt(d));}
 void beads(inout vec3 C,inout vec3 N,vec3 V,mat3 M,float hair){float pw=length(cameraPosition-vP)/px,l=log2(max(pw*2.5,.0052)/.0052),f=floor(l),k=smoothstep(.3,.7,l-f),i0,i1;
- vec4 a=bead(vR,.0052*exp2(f),i0),b=bead(vR,.0052*exp2(f+1.),i1);vec3 v=mix(a.xyz,b.xyz,k);float d=mix(a.w,b.w,k),id=mix(i0,i1,k),A=gr>1.5?.95:.42;A*=1.-.35*hair;
+ vec4 a=vec4(0.),b=vec4(0.);i0=i1=0.;if(k<1.)a=bead(vR,.0052*exp2(f),i0);if(k>0.)b=bead(vR,.0052*exp2(f+1.),i1);vec3 v=mix(a.xyz,b.xyz,k);float d=mix(a.w,b.w,k),id=mix(i0,i1,k),A=gr>1.5?.95:.42;A*=1.-.35*hair;
  vec3 t=M*v;t-=N*dot(t,N);N=normalize(N+t*A*.95);C*=1.+A*(.62*(id-.5)-.55*smoothstep(.42,.8,d)+.1);C+=A*.012*step(.93,id);SP=gr>1.5?.22:.38;
  if(gr>1.5){float e=dot(normalize(vN),V);if(hair<.5&&e<.2&&fract(id*7.3)>smoothstep(-.05,.2,e)+.5)discard;}}
-void main(){${cut}vec3 N=normalize(vN),V=normalize(cameraPosition-vP);if(dot(N,V)<-.05&&!gl_FrontFacing)N=-N;vec3 C=vC;float sd=shade(vS,N);if(gr>.5)beads(C,N,V,side<.5?mat3(modelMatrix):mat3(mB),vH);gl_FragColor=vec4(dim(film(lit(C,N,V,sd,mix(.34,.26,vH)))),1.);}`;
+void main(){${cut}vec3 N=normalize(vN),V=normalize(cameraPosition-vP);if(dot(N,V)<-.05&&!gl_FrontFacing)N=-N;vec3 C=vC,N0=N;if(gr>.5)beads(C,N,V,side<.5?mat3(modelMatrix):mat3(mB),vH);float sd=dot(N,ld)>0.?shade(vS,N0):1.;gl_FragColor=vec4(dim(film(lit(C,N,V,sd,mix(.34,.26,vH)))),1.);}`;
 const vsD=pose+`uniform mat4 mL;varying vec3 vR;void main(){vR=position;gl_Position=mL*(side<.5?modelMatrix:mB)*vec4(rest(position),1.);}`,fsD=pose+hash+`varying vec3 vR;void main(){${cut}gl_FragColor=vec4(1.);}`;
 /* 流れている途中の粒 */
 const vsP=pose+hash+`uniform float px,wind;attribute vec3 nor;attribute vec4 col;varying vec3 vC,vN,vP;
@@ -62,8 +62,8 @@ const fsF=light+`uniform float o,cz,R1,low;varying vec3 vP,vN;varying float vY;
 void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vP);vec2 d=vP.xz-vec2(0.,cz);float r=length(d),k=r/.03,a=1.-smoothstep(.25,.7,fwidth(k)),top=step(.5,N.y);float s=shade(vP,N);
  N=normalize(N+vec3(d.x/r,0.,d.y/r)*sin(k*6.2832)*.16*a*top);vec3 c=lit(vec3(.0086,.0086,.0116),N,V,s,.3);if(gr>.5&&top>.5){float R=floor(r/.022),th=atan(d.x,d.y)*R*.022/.012+R*7.3;vec2 q=vec2(fract(r/.022)-.5,fract(th)-.5);float h=fract(sin(floor(th)*12.9+R*78.2)*43758.5),w2=fwidth(r/.022);c+=vec3(.2,.215,.25)*(gr>1.5?.5:.3)*step(gr>1.5?.72:.84,h)*(1.-smoothstep(.2,.2+w2*1.2+.1,length(q*vec2(1.,.5))))*(.35+.65*s);}
  float e=top>.5?R1-r:.6-vY,w=max(fwidth(e),.004);c=mix(c,vec3(.34,.335,.32),(1.-smoothstep(.004,.004+w,e))*.75*min(1.,.008/w+.25));gl_FragColor=vec4(film(c),o*mix(1.,smoothstep(-.35,.45,vY),low*(1.-top)));}`;
-/* 影の絵。S[0]=集合写真(変わったときだけ描き直す) S[1]=前の人(毎回) */
-const shadow=n=>{const d=new T.DepthTexture(n,n,T.UnsignedIntType);d.compareFunction=T.LessEqualCompare;d.minFilter=d.magFilter=T.LinearFilter;return{rt:new T.WebGLRenderTarget(n,n,{depthTexture:d}),sc:new T.Scene(),n,dirty:true,u:{sh:{value:d},mL:{value:new T.Matrix4()},rad:{value:0}}}};
+/* 影の絵。色は使わないので、置き場所は一番小さい形(RedFormat)にする。S[0]=集合写真(変わったときだけ描き直す) S[1]=前の人(毎回) */
+const shadow=n=>{const d=new T.DepthTexture(n,n,T.UnsignedIntType);d.compareFunction=T.LessEqualCompare;d.minFilter=d.magFilter=T.LinearFilter;return{rt:new T.WebGLRenderTarget(n,n,{depthTexture:d,format:T.RedFormat}),sc:new T.Scene(),n,dirty:true,u:{sh:{value:d},mL:{value:new T.Matrix4()},rad:{value:0}}}};
 const S=[shadow(PH?2048:4096),shadow(PH?1024:2048)],LU={ld:{value:LDIR},gr:GR},TAPS=PH?6:10;
 const lcam=new T.OrthographicCamera(-1,1,1,-1,.1,40);
 function aim(s,x0,x1,y0,y1,z0,z1){const c=new T.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);lcam.position.copy(c).addScaledVector(LDIR,20);lcam.lookAt(c);lcam.updateMatrixWorld();let m=0;for(const x of[x0,x1])for(const y of[y0,y1])for(const z of[z0,z1]){const v=new T.Vector3(x,y,z).applyMatrix4(lcam.matrixWorldInverse);m=Math.max(m,Math.abs(v.x),Math.abs(v.y))}lcam.left=lcam.bottom=-m;lcam.right=lcam.top=m;lcam.near=12;lcam.far=28;lcam.updateProjectionMatrix();s.u.mL.value.multiplyMatrices(lcam.projectionMatrix,lcam.matrixWorldInverse);s.u.rad.value=.009/m/2;s.dirty=true}

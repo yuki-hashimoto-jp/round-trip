@@ -1,7 +1,7 @@
 // 計算ずみの体、布、髪(data.js)を点と面に変える。歌手に関わらず共通
 import {make,put,unit,cross,add,mix,clamp,sm,rnd,hex,tint,G1,G2,TAU,disc,shuffleDisc} from '../parts.js';
 export function decode(H,B){
-  const s=atob(B),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  const u=typeof B==='string'?Uint8Array.from(atob(B),c=>c.charCodeAt(0)):B;
   const get=([o,n,t])=>{if(t==='b'){const r=new Float32Array(n);for(let i=0;i<n;i++)r[i]=u[o+i]/255;return r}if(t==='i')return new Uint16Array(u.buffer,o,n);const a=new Int16Array(u.buffer,o,n),r=new Float32Array(n);for(let i=0;i<n;i++)r[i]=a[i]/10000;return r};
   return{get,H};
 }
@@ -55,10 +55,12 @@ function makeup(T,K){return(q,skin)=>{const x=Math.abs(q[0]),y=q[1];if(q[2]<-.6)
 const relief=(T,W)=>(q,n,head)=>{const x=Math.abs(q[0]),y=q[1];if(q[2]<-.6||y>.12||y<-.82||x>.56)return n;const h=(x,y)=>{const f=folds(T,x,y);return-W*(.0050*f.nl+.0*f.ac+.007*f.mc+.0065*f.tt)-.0035*bell(y-line(T.cx,T.cy,x),.011)*sm(.185,.235,x)*sm(.505,.44,x)-.004*bell(x,.024)*sm(-.44,-.49,y)*sm(-.63,-.58,y)},e=.004,gx=(h(x+e,y)-h(x-e,y))/(2*e)*Math.sign(q[0]),gy=(h(x,y+e)-h(x,y-e))/(2*e);return unit(add(add(n,head.r,-gx),head.u,-gy))};
 const hairAt=(T,q)=>{const x=Math.abs(q[0]),y=q[1],z=q[2],bk=clamp((T.back-z)/.08);let h=Math.max((y-line(T.hx,T.hy,x))*(1-bk)+bk*(y+.62),-1);if(z>=T.back)h=Math.min(h,(y+.1)*.8);const e=(Math.hypot((z-T.ear[0])/T.ear[2],(y-T.ear[1])/T.ear[3])-1)*.3;return x>.6&&e<.3?Math.min(h,e):h};
 
-export function build(n,D,singer,words,give){
-  const{get,H}=D,tri=get(H.tri),nb=Math.round(n*(singer.faceless?.20:.36)),M={};for(const k of['rest','lipu','lipl','cheek','lash','lid','arm','hand','head'])M[k]=get(H[k]);
+// 盤はデータなしで作れるので先に渡す。姿は、データ(data.js)が届いてから作る
+export function build(n,load,singer,words,give){
+  const nb=Math.round(n*(singer.faceless?.20:.36)),wait=load();give({pts:shuffleDisc(disc(n,singer.label,singer.vinyl),nb)});
+  wait.then(D=>{
+  const{get,H}=D,tri=get(H.tri),M={};for(const k of['rest','lipu','lipl','cheek','lash','lid','arm','hand','head'])M[k]=get(H[k]);
   const B0=scatter(M.rest,tri,nb,(a,b,c)=>{const h=(M.head[a]+M.head[b]+M.head[c])/3,q=(M.hand[a]+M.hand[b]+M.hand[c])/3,z=M.rest[a*3+2];return 1+h*(z>.0?(singer.faceless?3:11):3)+q*2.6+(M.arm[a]>.5||M.rest[a*3+1]>1.33?1:0)},1);
-  give({pts:shuffleDisc(disc(n,singer.label,singer.vinyl),nb)});
   H.scenes.forEach((s,k)=>{const LF=singer.looks[k].lift||0;if(LF){const u3=a=>[a[0],a[1]+LF,...a.slice(2)];s={...s,head:{...s.head,c:u3(s.head.c)},eye:s.eye.map(u3),lob:s.lob.map(u3),J:Object.fromEntries(Object.entries(s.J).map(([a,b])=>[a,u3(b)]))}}const gp=q=>{const a=get(q);for(let i=1;i<a.length;i+=3)a[i]+=LF;return a};
     const o=make(n),L=singer.looks[k],P=gp(s.pos),AO=get(s.ao),hid=get(s.hid),N=normals(P,tri),head=s.head,R=rnd(k+5),g={H:s,head,N3:0,words,R};
     // 体の1点の色。場所は「まっすぐ立った姿勢」で見る
@@ -120,5 +122,6 @@ export function build(n,D,singer,words,give){
     const tot=jobs.reduce((a,j)=>a+j[0],0),left=n-nb;let A=[],done=0,acc=0;for(const[w,f]of jobs){acc+=w;const e=Math.round(left*acc/tot);for(const z of f(e-done))A.push(z);done=e}
     A=A.map(z=>[z[0][1]+R()*.25,z]).sort((a,b)=>a[0]-b[0]);A.forEach(([,z],i)=>put(o,nb+i,...z));
     give({pts:o,mesh:{halo:add(s.head.c,L.halo||[0,0,0]),p:new Float32Array(ms.p),n:new Int8Array(ms.n.map(v=>v*127)),c:new Uint8Array(ms.c),k:new Uint8Array(ms.k),w:new Uint8Array(ms.w.map(v=>clamp(v)*255)),i:new Uint32Array(ms.i)}});
+  });
   });
 }

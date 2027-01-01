@@ -1,7 +1,7 @@
 // 計算ずみの体、布、髪(data.js)を点と面に変える。歌手に関わらず共通
 import {make,put,unit,cross,add,mix,clamp,sm,rnd,hex,tint,G1,G2,TAU} from '../parts.js';
 export function decode(H,B){
-  const s=atob(B),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  const u=typeof B==='string'?Uint8Array.from(atob(B),c=>c.charCodeAt(0)):B;
   const get=([o,n,t])=>{if(t==='b'){const r=new Float32Array(n);for(let i=0;i<n;i++)r[i]=u[o+i]/255;return r}if(t==='i')return new Uint16Array(u.buffer,o,n);const a=new Int16Array(u.buffer,o,n),r=new Float32Array(n);for(let i=0;i<n;i++)r[i]=a[i]/10000;return r};
   return{get,H};
 }

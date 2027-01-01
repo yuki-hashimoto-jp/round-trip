@@ -123,7 +123,7 @@ const got=({pts:s,mesh:g})=>{at.push([new T.BufferAttribute(s.p,3),new T.BufferA
   mu.hA={value:new T.Vector3(...g.halo)};const o=mesh[n-1]=new T.Mesh(b,new T.ShaderMaterial({vertexShader:uvs,fragmentShader:ufs,uniforms:mu,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:4}));o.frustumCulled=false;o.visible=false;root.add(o)}
  if(n===1){pair(0,at[0],at[0]);first()}if(n>1)pair(n-2,at[n-2],at[n-1]);if(n===L)pair(L-1,at[L-1],at[0]);};
 const job={n:N,words:words(singer.words)};let w,own=false;
-const here=()=>{if(own||at.length)return;own=true;w?.terminate();import('./data.js').then(({H,B})=>build(N,decode(H,B),singer,job.words,got))}; // 裏で作れない環境では、その場で作る
+const here=()=>{if(own||at.length)return;own=true;w?.terminate();build(N,async()=>{const m=await import('./data.js');await m.load?.();return decode(m.H,m.B)},singer,job.words,got)}; // 裏で作れない環境では、その場で作る
 try{w=new Worker(new URL('worker.js',import.meta.url),{type:'module'});w.onmessage=e=>{if(!own)got(e.data)};w.onerror=here;setTimeout(here,8000);w.postMessage(job)}catch{here()}
 await ready;
 const pts=new T.Points(geo[0],new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u}));pts.frustumCulled=false;root.add(pts);
