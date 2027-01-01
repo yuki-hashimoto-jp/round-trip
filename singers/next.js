@@ -7,7 +7,7 @@ const SITE=new URL('../',import.meta.url),$=s=>document.querySelector(s),clamp=(
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,root=document.documentElement;
 const slug=location.pathname.split('/').at(-2),at=ROUTE.findIndex(r=>r.s===slug),A=ROUTE[at],B=ROUTE[(at+1)%ROUTE.length];
 const LONG=2.1; // 何画面ぶん送ると着くか
-const JA={'New Zealand':'ニュージーランド','United States':'アメリカ','Brazil':'ブラジル','Ireland':'アイルランド','United Kingdom':'イギリス','Spain':'スペイン','Netherlands':'オランダ','Germany':'ドイツ','South Korea':'韓国'};
+const JA={'New Zealand':'ニュージーランド','United States':'アメリカ','Brazil':'ブラジル','Ireland':'アイルランド','United Kingdom':'イギリス','Spain':'スペイン','Netherlands':'オランダ','Germany':'ドイツ','South Korea':'韓国','France':'フランス','Poland':'ポーランド','Japan':'日本'};
 const vec=([la,lo])=>[Math.cos(la*rad)*Math.sin(lo*rad),Math.sin(la*rad),Math.cos(la*rad)*Math.cos(lo*rad)],va=vec(A.at),vb=vec(B.at),ang=Math.acos(clamp(va[0]*vb[0]+va[1]*vb[1]+va[2]*vb[2],-1,1));
 const along=t=>{if(ang<1e-4)return vb;const a=Math.sin((1-t)*ang)/Math.sin(ang),b=Math.sin(t*ang)/Math.sin(ang);return va.map((v,i)=>v*a+vb[i]*b)};
 function words(){const km=ang*6371,far=Math.round(km/10)*10,d=(B.at[1]-A.at[1])*rad,y=Math.sin(d)*Math.cos(B.at[0]*rad),x=Math.cos(A.at[0]*rad)*Math.sin(B.at[0]*rad)-Math.sin(A.at[0]*rad)*Math.cos(B.at[0]*rad)*Math.cos(d);

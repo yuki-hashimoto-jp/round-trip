@@ -267,5 +267,60 @@ window.PEOPLE=[
   "k1": 14.14,
   "w": 1.2,
   "h": 1.74
+ },
+ {
+  "s": "mr-polska",
+  "a": "Mr. Polska",
+  "co": "Poland",
+  "c": "#d8354a",
+  "t": [
+   "POLSKA JUMPSTYLE"
+  ],
+  "w": 1.12,
+  "h": 1.78
+ },
+ {
+  "s": "sophie",
+  "a": "SOPHIE",
+  "co": "United Kingdom",
+  "c": "#9a7bb0",
+  "t": [
+   "OIL OF EVERY PEARL'S UN-INSIDES"
+  ],
+  "w": 0.94,
+  "h": 1.71
+ },
+ {
+  "s": "2th",
+  "a": "2TH",
+  "co": "France",
+  "c": "#c2283a",
+  "t": [
+   "Espoir, Vol. 1"
+  ],
+  "w": 0.62,
+  "h": 1.8
+ },
+ {
+  "s": "xg",
+  "a": "XG",
+  "co": "Japan",
+  "c": "#4fb391",
+  "t": [
+   "NEW DNA"
+  ],
+  "w": 1.87,
+  "h": 1.61
+ },
+ {
+  "s": "ski-aggu",
+  "a": "Ski Aggu",
+  "co": "Germany",
+  "c": "#d6c62a",
+  "t": [
+   "Ski Aggu Musik"
+  ],
+  "w": 0.67,
+  "h": 1.8
  }
 ];

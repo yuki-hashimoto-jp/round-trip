@@ -1,17 +1,17 @@
 import * as T from '../three.module.min.js';
 const $=i=>document.getElementById(i),P=window.PEOPLE,N=P.length,mix=(a,b,k)=>a+(b-a)*k,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mod=(a,n)=>((a%n)+n)%n;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,SITE='https://yuki-hashimoto-jp.github.io/round-trip/#';
-const M=N+1; // 0=全員、1から19=前に出ている人
+const M=N+1; // 0=全員、1から人数分=前に出ている人
 /* ---------- 並び。前の列から。奥ほど高い段。前の列のすき間に、後ろの列の人が立つ ---------- */
-const ROWS={d:[['zartmann','tinashe','addison-rae','lorde','charli-xcx','jennie','beyonce','madonna'],['joost','dominic-fike','ikkimel','rosalia','sza','hozier','pedro-sampaio','noah-kahan'],['twenty-one-pilots','the-oh-hellos','earth-wind-and-fire']],
- m:[['tinashe','addison-rae','lorde','charli-xcx','jennie'],['madonna','earth-wind-and-fire','beyonce'],['zartmann','the-oh-hellos','rosalia','pedro-sampaio'],['joost','dominic-fike','hozier','noah-kahan'],['twenty-one-pilots','ikkimel','sza']]};
+const ROWS={d:[['zartmann','tinashe','sophie','addison-rae','lorde','charli-xcx','jennie','beyonce','madonna','ski-aggu'],['joost','dominic-fike','ikkimel','2th','rosalia','sza','hozier','pedro-sampaio','noah-kahan','mr-polska'],['twenty-one-pilots','xg','the-oh-hellos','earth-wind-and-fire']],
+ m:[['tinashe','addison-rae','lorde','charli-xcx','jennie'],['sophie','earth-wind-and-fire','madonna'],['zartmann','xg','beyonce'],['2th','the-oh-hellos','rosalia','pedro-sampaio'],['ski-aggu','dominic-fike','hozier','mr-polska','noah-kahan'],['twenty-one-pilots','ikkimel','sza','joost']]};
 const R0=9,DEEP=.95;let W=1,H=1,narrow=false,spots=[],box={},RISE=1,ORDER=[];
 /* 名前の見せ方。0=頭の上 / 1=引いた写真では説明文、前に出ると舞台の大きな文字 */
 let nm=1,turn=-1,LINE=[];
 let view='home',s=0,want=0,hover=-1,shown=-2,zoom=0,ready=false;
-function seats(){const rows=ROWS[narrow?'m':'d'].map(r=>r.map(k=>P.findIndex(p=>p.s===k)));RISE=narrow?.98:1.02;const wd=i=>Math.max(.66,P[i].w*.94),wide=narrow?4.35:8.5;
+function seats(){const rows=ROWS[narrow?'m':'d'].map(r=>r.map(k=>P.findIndex(p=>p.s===k)));RISE=narrow?.98:1.02;const wd=i=>Math.max(.66,P[i].w*.94),wide=narrow?4.6:9.6;
  rows.forEach((r,j)=>{const sum=r.reduce((a,i)=>a+wd(i),0),even=!narrow&&j<2,gap=(Math.min(wide,sum+r.length*.55)-sum)/(r.length-1);let x=-(sum+gap*(r.length-1))/2;
-  r.forEach((i,k)=>{const c=even?(k-3.5)*1.1+(j?.27:-.27):x+wd(i)/2,q=R0-.5-j*DEEP;x+=wd(i)+gap;spots[i]={x:c,y:j*RISE,z:Math.sqrt(q*q-c*c)-R0,ry:clamp(-c*.075+Math.sin(i*2.4)*.13,-.36,.36)*(P[i].w>1.9?.3:1),j}})});
+  r.forEach((i,k)=>{const c=even?(k-(r.length-1)/2)*.99+(j?.25:-.25):x+wd(i)/2,q=R0-.5-j*DEEP;x+=wd(i)+gap;spots[i]={x:c,y:j*RISE,z:Math.sqrt(q*q-c*c)-R0,ry:clamp(-c*.075+Math.sin(i*2.4)*.13,-.36,.36)*(P[i].w>1.9?.3:1),j}})});
  LINE=rows;ORDER=rows.flatMap((r,j)=>j%2?[...r].reverse():r);box={w:wide+(narrow?.12:.5),h:Math.max(...spots.map((q,i)=>q.y+P[i].h))+.2,n:rows.length}}
 const sel=()=>hover>=0?hover:turn;
 const who=()=>{const k=mod(Math.round(want),M);return k?ORDER[k-1]:-1};
@@ -86,7 +86,7 @@ function sow(g,n){const P=g.attributes.position.array,N=g.attributes.nor.array,C
 const F=P.map((p,i)=>({p,g:0,b:0,f:0,o:null,at:0,i}));
 /* 段と、前の舞台(1人が立つ小さな盤) */
 const FZ=2.5,floor=(g,s,cz,r)=>{const m=new T.Mesh(g,new T.ShaderMaterial({vertexShader:vsF,fragmentShader:fsF,defines:{TAPS},transparent:true,uniforms:{...LU,...S[s].u,b:{value:1},o:{value:0},cz:{value:cz},R1:{value:r},low:{value:0}}}));m.frustumCulled=false;return m};
-const steps=[];for(let j=0;j<6;j++){const r=R0-j*DEEP,m=floor(new T.CylinderGeometry(r,r,1.2,240,1,false,-.6,1.2),0,-R0,r);if(!j)m.material.uniforms.low.value=1;m.position.z=-R0;m.renderOrder=-9;steps.push(m);sc.add(m)}
+const steps=[];for(let j=0;j<7;j++){const r=R0-j*DEEP,m=floor(new T.CylinderGeometry(r,r,1.2,240,1,false,-.6,1.2),0,-R0,r);if(!j)m.material.uniforms.low.value=1;m.position.z=-R0;m.renderOrder=-9;steps.push(m);sc.add(m)}
 const stage=floor(new T.CylinderGeometry(1.5,1.5,1.2,120),1,FZ,1.5);stage.position.set(0,-.602,FZ);stage.renderOrder=-8;sc.add(stage);
 const air=new T.Points((()=>{const n=900,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(Math.random()-.5)*11;a[i*3+1]=Math.random()*5.2;a[i*3+2]=-3.5+Math.random()*7}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));return g})(),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...U},vertexShader:'uniform float t,px;varying float a;void main(){float i=float(gl_VertexID);vec3 p=position+vec3(sin(t*.11+i),sin(t*.09+i*1.7),cos(t*.1+i))*.12;vec4 z=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*z;gl_PointSize=clamp(px*.007/-z.z,1.2,5.);a=.25+.6*fract(i*.618);}',fragmentShader:'varying float a;void main(){vec2 q=gl_PointCoord-.5;if(dot(q,q)>.25)discard;gl_FragColor=vec4(.93,.88,.78,a*.55);}'}));air.visible=GR.value>0;air.geometry.setDrawRange(0,GR.value>1?900:420);air.frustumCulled=false;sc.add(air);
 const fade=(m,o)=>{m.visible=o>.01;m.material.uniforms.o.value=o};
@@ -109,7 +109,7 @@ const release=()=>{if(go||!F.some(f=>f.o)||(now-from<1.6&&F.some(f=>!f.o)))retur
 
 /* ---------- カメラ。引いた集合写真と、1人が前に出た所の2つの間を動く ---------- */
 const C={};
-function camGoal(){const tn=Math.tan(cam.fov*Math.PI/360),a=W/H,i=who(),far=(h,w,u)=>Math.max(h/2/tn/u,w/2/tn/a),top=narrow?84:78,b0=narrow?(nm===1?232:212):204,up=nm?(narrow?.62:.95):0,b1=narrow?232:168;
+function camGoal(){const tn=Math.tan(cam.fov*Math.PI/360),a=W/H,i=who(),far=(h,w,u)=>Math.max(h/2/tn/u,w/2/tn/a),top=narrow?84:78,b0=narrow?(nm===1?258:212):204,up=nm?(narrow?.62:.95):0,b1=narrow?232:168;
  const wide={y:box.h*.5+.9,l:box.h*.5+.02,z:far(box.h,box.w,(H-top-b0)/H)-.6,sh:(b0-top)/2};if(i<0)return wide;
  const p=P[i];return{y:1.5,l:Math.max(1,p.h/2+.02)+up*.3,z:FZ+far(p.h+.25+up*.7,Math.max(p.w+.35,1.5),(H-70-b1)/H),sh:(b1-70)/2}}
 let last=0,raf=0,shot=0,wind=0;
@@ -133,7 +133,7 @@ const tg=P.map(p=>{const e=document.createElement('span');e.textContent=p.a;$('t
 function tags(){P.forEach((p,i)=>{const e=tg[i],q=spots[i],on=nm===0&&ready&&zoom<.35&&now-shot>.25+(q.x/box.w+.5)*.6;e.classList.toggle('in',on);e.classList.toggle('lo',hover>=0&&hover!==i);if(!on&&!e.x)return;e.x=1;v3.set(q.x,q.y+(p.top||p.h)+.05,q.z).project(cam);const w=e.w||(e.w=e.offsetWidth),X=clamp((v3.x+1)/2*W-w/2,6,W-w-6);e.style.transform=`translate(${X}px,${(1-v3.y)/2*H-18}px)`})}
 
 /* 写真の説明文。雑誌の集合写真のように、列ごとに左から。人と名前のどちらに触れても、もう一方が光る */
-const ln=$('lines'),LB={d:['Front','Middle','Back'],m:['1','2','3','4','5']};let nb=[];
+const ln=$('lines'),LB={d:['Front','Middle','Back'],m:['1','2','3','4','5','6']};let nb=[];
 function lines(){const L=LB[narrow?'m':'d'];nb=[];ln.replaceChildren(...LINE.map((r,j)=>{const p=document.createElement('p'),l=document.createElement('i');l.textContent=L[j];p.append(l);r.forEach((i,k)=>{const b=document.createElement('button');b.type='button';b.textContent=P[i].a;b.onclick=()=>pick(i);b.onpointerenter=e=>{if(e.pointerType==='mouse')hover=i};b.onpointerleave=()=>{hover=-1};b.onfocus=()=>{if(b.matches(':focus-visible'))hover=i};b.onblur=()=>{hover=-1};nb[i]=b;p.append(b)});return p}).reverse())}
 /* 舞台の奥の大きな文字 */
 const scr=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));scr.visible=false;scr.renderOrder=5;sc.add(scr);const words={};let word=-2,so=0;
@@ -147,7 +147,7 @@ $('site').dataset.nm=nm;
 
 /* ---------- 選ぶ ---------- */
 const hit=(x,y)=>{const i0=who(),K=H/(2*Math.tan(cam.fov*Math.PI/360));let best=-1,bz=1e9;for(const f of F){if(!f.o||f.g<.6)continue;const p=spots[f.i],front=f.i===i0&&f.f>.5;v3.set(front?0:p.x,(front?0:p.y)+f.p.h/2,front?FZ:p.z);const z=v3.distanceTo(cam.position);v3.project(cam);const X=(v3.x+1)/2*W,Y=(1-v3.y)/2*H;if(Math.abs(x-X)<Math.max(22,f.p.w*K/z*.45)&&Math.abs(y-Y)<f.p.h*K/z*.52&&z<bz){bz=z;best=f.i}}return best};
-function show(){const i=who();if(i===shown)return;shown=i;if(started)refine();const p=P[i],all=i<0;$('ct').textContent=all?'Artists':p.a;$('ct').style.fontSize=!all&&p.a.length>14?'clamp(26px,4vw,52px)':'';$('cm').textContent=all?'19 artists · 9 countries':`${p.co} · ${p.t.join(', ')}`;
+function show(){const i=who();if(i===shown)return;shown=i;if(started)refine();const p=P[i],all=i<0;$('ct').textContent=all?'Artists':p.a;$('ct').style.fontSize=!all&&p.a.length>14?'clamp(26px,4vw,52px)':'';$('cm').textContent=all?`${N} artists · ${new Set(P.map(p=>p.co)).size} countries`:`${p.co} · ${p.t.join(', ')}`;
  $('go').hidden=$('all').hidden=all;$('site').classList.toggle('one',!all);$('hint').hidden=!all;$('names').classList.toggle('off',all);if(!all)$('go').href=SITE+p.s;$('glow').style.setProperty('--c',all?'#3a3a40':p.c);$('ct').parentNode.animate([{opacity:0},{opacity:1}],still?0:350);
  [...$('names').children].forEach((b,j)=>b.classList.toggle('on',ORDER[j]===i));const b=$('names').children[ORDER.indexOf(i)];if(b)$('names').scrollTo({left:b.offsetLeft+b.offsetWidth/2-$('names').clientWidth/2,behavior:still?'auto':'smooth'})}
 /* 離れた人へは、間の人を通らずに直接入れ替わる */

@@ -13,10 +13,15 @@ export const ROUTE=[
 {"s":"noah-kahan","a":"Noah Kahan","co":"United States","at":[43.9,-72.4],"img":"stick-season","c":"#5f7048","w":0.84,"h":1.68},
 {"s":"pedro-sampaio","a":"PEDRO SAMPAIO","co":"Brazil","at":[-22.9,-43.2],"img":"sequencias-1","c":"#c01c8c","w":0.88,"h":1.73},
 {"s":"hozier","a":"Hozier","co":"Ireland","at":[53.1,-6.1],"img":"hozier","c":"#c67a2c","w":0.83,"h":1.87},
+{"s":"sophie","a":"SOPHIE","co":"United Kingdom","at":[55.9,-4.3],"img":"oil-of-every-pearls-un-insides","c":"#9a7bb0","w":0.94,"h":1.71},
 {"s":"charli-xcx","a":"Charli xcx","co":"United Kingdom","at":[51.9,0.2],"img":"how-im-feeling-now","c":"#978fa6","w":0.6,"h":1.7},
 {"s":"rosalia","a":"ROSALÍA","co":"Spain","at":[41.5,1.9],"img":"lux","c":"#7f9cc4","w":0.6,"h":1.76},
+{"s":"2th","a":"2TH","co":"France","at":[48.9,2.4],"img":"espoir-vol-1","c":"#c2283a","w":0.62,"h":1.8},
 {"s":"joost","a":"Joost","co":"Netherlands","at":[53.2,5.8],"img":"kleinkunst","c":"#2437c4","w":0.85,"h":1.79},
 {"s":"zartmann","a":"Zartmann","co":"Germany","at":[52.5,13.4],"img":"dafur-bin-ich-frei","c":"#c2a45c","w":0.58,"h":1.81},
 {"s":"ikkimel","a":"Ikkimel","co":"Germany","at":[52.5,13.4],"img":"poppstar","c":"#5f9fc4","w":0.76,"h":2.67},
-{"s":"jennie","a":"JENNIE","co":"South Korea","at":[37.4,127.1],"img":"ruby","c":"#b3161c","w":1.2,"h":1.74}
+{"s":"ski-aggu","a":"Ski Aggu","co":"Germany","at":[52.5,13.4],"img":"ski-aggu-musik","c":"#d6c62a","w":0.67,"h":1.8},
+{"s":"mr-polska","a":"Mr. Polska","co":"Poland","at":[53,18.6],"img":"polska-jumpstyle","c":"#d8354a","w":1.12,"h":1.78},
+{"s":"jennie","a":"JENNIE","co":"South Korea","at":[37.4,127.1],"img":"ruby","c":"#b3161c","w":1.2,"h":1.74},
+{"s":"xg","a":"XG","co":"Japan","at":[35.7,139.7],"img":"new-dna","c":"#4fb391","w":1.87,"h":1.61}
 ];

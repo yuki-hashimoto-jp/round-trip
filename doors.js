@@ -373,5 +373,90 @@ export const DOORS={
    "../pack.js",
    "data.bin"
   ]
+ },
+ "polska-jumpstyle": {
+  "slug": "mr-polska",
+  "ink": [
+   "#d83c58",
+   "#fdfbf6"
+  ],
+  "files": [
+   "engine.js",
+   "worker.js",
+   "singer.js",
+   "data.js",
+   "stage.js",
+   "figure.js",
+   "../pack.js",
+   "data.bin"
+  ]
+ },
+ "oil-of-every-pearls-un-insides": {
+  "slug": "sophie",
+  "ink": [
+   "#a98bc4",
+   "#f2c14a"
+  ],
+  "files": [
+   "engine.js",
+   "worker.js",
+   "data.js",
+   "singer.js",
+   "figure.js",
+   "../pack.js",
+   "data.bin"
+  ]
+ },
+ "espoir-vol-1": {
+  "slug": "2th",
+  "ink": [
+   "#7a5cf0",
+   "#d8243c"
+  ],
+  "files": [
+   "engine.js",
+   "worker.js",
+   "singer.js",
+   "stage.js",
+   "data.js",
+   "figure.js",
+   "../pack.js",
+   "data.bin"
+  ]
+ },
+ "new-dna": {
+  "slug": "xg",
+  "ink": [
+   "#4fa98b",
+   "#d9fff3"
+  ],
+  "files": [
+   "engine.js",
+   "worker.js",
+   "singer.js",
+   "group.js",
+   "people.js",
+   "shapes.js",
+   "stage.js",
+   "../pack.js",
+   "data.bin"
+  ]
+ },
+ "ski-aggu-musik": {
+  "slug": "ski-aggu",
+  "ink": [
+   "#e8cb1e",
+   "#15151a"
+  ],
+  "files": [
+   "engine.js",
+   "worker.js",
+   "singer.js",
+   "data.js",
+   "stage.js",
+   "figure.js",
+   "../pack.js",
+   "data.bin"
+  ]
  }
 };
